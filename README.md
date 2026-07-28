@@ -1,70 +1,126 @@
-# Predicción de Ventas Minoristas con Big Data
+# Predicción de Ventas Minoristas con Big Data y Machine Learning
+
+Un proyecto que anticipa cuánto se venderá en cada tienda para ayudar a decidir
+mejor las compras, el inventario y el reabastecimiento.
+
+---
 
 ## Información del proyecto
 
-**Asignatura:** Prácticas y Herramientas de Big Data  
-**Tema:** Predicción de Ventas Minoristas  
-**Universidad:** Universidad Internacional del Ecuador (UIDE)  
-**Docente:** Ing. Diego Fernando Pinto Orellana  
+- **Institución:** Universidad Internacional del Ecuador (UIDE)
+- **Tema:** Predicción de Ventas Minoristas
+- **Asignaturas interdisciplinarias:**
+  1. Prácticas y Herramientas de Big Data
+  2. Machine Learning
+  3. UX/UI
+
+- **Equipo docente:**
+  | Asignatura | Docente |
+  | :--- | :--- |
+  | Big Data | Ing. Diego Fernando Pinto Orellana |
+  | Machine Learning | Byron Rafael Acaro Jaramillo |
+  | UX/UI | Kerly Paulina Guaman |
 
 **Integrantes:**
-- Marlon Savier Torres Soto
-- Anderson Michael Calva Vivanco
+- Marlon Savier Torres Soto  
+- Anderson Michael Calva Vivanco  
 
 ---
 
-## Descripción
+## ¿Qué problema resuelve?
 
-Este repositorio contiene el desarrollo del proyecto integrador de Big Data, enfocado en la predicción de ventas minoristas utilizando el dataset oficial de la competencia **Store Sales - Time Series Forecasting** de Kaggle.
+Las cadenas de supermercados enfrentan un reto diario: no saben con certeza
+cuánto van a vender. Si piden de más, el producto se acumula y algunos se echan
+a perder. Si piden de menos, las perchas quedan vacías y se pierden ventas.
 
-El proyecto busca analizar grandes volúmenes de datos históricos para identificar patrones de comportamiento en las ventas y desarrollar un modelo predictivo que apoye la planificación del inventario, el reabastecimiento de productos y la toma de decisiones en la Corporación Favorita.
+Este proyecto usa el historial de ventas de la **Corporación Favorita** para
+aprender de sus patrones y estimar la demanda futura de cada familia de productos
+en cada tienda. Con esa estimación, tres perfiles de trabajadores toman mejores
+decisiones:
 
----
+- **El gerente de tienda** ajusta cuánto pedir cada día.
+- **El analista de logística** distribuye el stock entre sucursales antes de que
+  falte.
+- **El jefe de compras** negocia con proveedores el volumen correcto.
 
-## Dataset utilizado
-
-**Nombre:** Store Sales - Time Series Forecasting  
-**Fuente:** Kaggle (Competencia oficial de Corporación Favorita)  
-**URL:** https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data
-
-**Formato original:** CSV  
-**Registros:** 3.000.888 (tabla `train.csv`)  
-**Columnas principales:** 6  
-**Variable objetivo:** `sales`
-
-> **Nota:** El dataset no se incluye en este repositorio debido a su tamaño y a las políticas de distribución de Kaggle. Para ejecutar los notebooks, es necesario descargar los archivos desde la página oficial de la competencia.
+En resumen: pasar de decidir "por instinto" o por el promedio del año pasado, a
+decidir con una estimación confiable y explicable.
 
 ---
 
-## Tecnologías utilizadas
+## ¿Con qué datos trabaja?
 
-- Python
-- Apache Spark
-- PySpark
-- Spark SQL
-- Jupyter Notebook
-- Git y GitHub
+**Dataset:** Store Sales - Time Series Forecasting  
+**Fuente:** Kaggle — competencia oficial de la Corporación Favorita  
+**Enlace:** https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data
+
+Son más de **3 millones de registros** históricos de ventas de tiendas en
+Ecuador, enriquecidos con información de contexto: qué días fueron feriados, si
+había promociones activas y cómo variaba el precio del petróleo (un factor que
+influye en el consumo de una economía dolarizada).
+
+> **Nota:** los archivos originales no se incluyen en el repositorio por su tamaño
+> y por las políticas de Kaggle. Para reproducir el proyecto, deben descargarse
+> desde el enlace oficial.
 
 ---
 
-## Estructura del repositorio
+## ¿Cómo está construido?
+
+El proyecto combina tres disciplinas que trabajan juntas:
+
+- **Big Data** — procesa los millones de registros de forma ordenada y por capas,
+  limpiando y preparando la información paso a paso hasta dejarla lista para
+  analizar.
+- **Machine Learning** — entrena y compara varios modelos de predicción, y
+  selecciona el que mejor anticipa la demanda.
+- **UX/UI** — diseña, desde la investigación con usuarios, cómo debería ser la
+  aplicación para que sea realmente útil a quien la usa.
+
+Todo se apoya en la metodología **KDD** (descubrimiento de conocimiento en bases
+de datos), un proceso ordenado que va desde entender el problema hasta desplegar
+una solución funcional.
+
+---
+
+## Tecnologías principales
+
+Python · Apache Spark (PySpark) · Spark SQL · scikit-learn · LightGBM ·
+FastAPI · Jupyter Notebook · Git y GitHub
+
+---
+
+## Organización del repositorio
 
 ```text
 .
-├── README.md
-├── .gitignore
-├── notebooks/
-│   ├── TA_2_2_SavierSoto.ipynb
-│   ├── TA_3_1_–Patrones_MapReduce–_SavierSoto.ipynb
-│   ├── TA_3_2_–Notebook_Analítico_SQL–_SavierSoto.ipynb
-│   └── TA_3_3_–Informe_Formatos_Columnares–_SavierSoto.ipynb
-└── docs/
-    ├── TA2.1-Fase1-Proyecto_SavierSoto-AndersonCalva.pdf
-    └── GA1-5_ProyectoFase1_PrediccionVentasMinoristas.pdf
+├── README.md               # Este documento
+├── requirements.txt        # Librerías necesarias
+├── notebooks/              # El desarrollo paso a paso, en cuadernos ejecutables
+├── src/                    # Código reutilizable del proyecto
+├── app/                    # Servicio que entrega las predicciones
+├── data/
+│   ├── raw/                # Datos originales de Kaggle (no incluidos)
+│   ├── reference/          # Tablas de apoyo (tiendas, feriados, petróleo)
+│   └── processed/          # Datos ya limpios y listos para entrenar
+├── models/                 # El modelo final y su documentación
+├── design/                 # Investigación y diseño de la aplicación (UX/UI)
+└── docs/                   # Informes y documentación del proyecto
 ```
 
 ---
 
-## Objetivo
+## Objetivo general
 
-Diseñar una solución basada en Big Data para analizar datos históricos de ventas y construir un modelo predictivo que permita anticipar la demanda diaria de productos en las diferentes sucursales de la Corporación Favorita.
+Diseñar una solución basada en Big Data y Machine Learning que analice el
+historial de ventas de la Corporación Favorita y permita anticipar la demanda
+diaria de productos en sus distintas sucursales, apoyando decisiones más
+acertadas de compra, inventario y reabastecimiento.
+
+---
+
+## Estado del proyecto
+
+En desarrollo. Las etapas de análisis, preparación de datos y modelado están
+completas; actualmente se trabaja en la aplicación que pondrá las predicciones a
+disposición del usuario final.
