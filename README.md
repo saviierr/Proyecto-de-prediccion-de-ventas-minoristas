@@ -124,3 +124,18 @@ acertadas de compra, inventario y reabastecimiento.
 En desarrollo. Las etapas de análisis, preparación de datos y modelado están
 completas; actualmente se trabaja en la aplicación que pondrá las predicciones a
 disposición del usuario final.
+
+---
+
+## Cómo levantar la API
+
+1. Instalar dependencias:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. Arrancar el servidor en modo desarrollo:
+   ```bash
+   uvicorn app.api:app --reload --port 8000
+   ```
+   La documentación de la API estará disponible en `http://127.0.0.1:8000/docs`.

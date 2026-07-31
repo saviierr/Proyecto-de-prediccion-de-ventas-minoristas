@@ -8,10 +8,16 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 RAW_DIR = DATA_DIR / "raw"
 REFERENCE_DIR = DATA_DIR / "reference"
+PROCESSED_DIR = DATA_DIR / "processed"
+
+DIM_STORES_PATH = REFERENCE_DIR / "dim_stores.parquet"
+OIL_CALENDAR_PATH = REFERENCE_DIR / "oil_calendar.parquet"
+HOLIDAYS_PATH = REFERENCE_DIR / "holidays_resolved.parquet"
 
 LAKE_DIR = ROOT_DIR / "lake"
 
 MODELS_DIR = ROOT_DIR / "models"
+MODEL_PATH = MODELS_DIR / "model_final.joblib"
 
 NOTEBOOKS_DIR = ROOT_DIR / "notebooks"
 
@@ -25,6 +31,9 @@ APP_DIR = ROOT_DIR / "app"
 # Contrato C2
 # ==========================
 
+# Fe de erratas: El plan WP-30 original especificaba 16 features,
+# pero el artefacto entrenado contiene 17 features ya que incluye
+# 'is_event'. Se ajustó FEATURE_COLS a 17 para coincidir.
 FEATURE_COLS = [
     "store_nbr",
     "family",
@@ -35,6 +44,7 @@ FEATURE_COLS = [
     "onpromotion",
     "dcoilwtico",
     "is_holiday",
+    "is_event",
     "year",
     "month",
     "quarter",
@@ -44,7 +54,9 @@ FEATURE_COLS = [
     "week_of_month",
 ]
 
-TARGET = "sales"
+TARGET_RAW = "sales"
+TARGET = "log_sales"
+TARGET_TRANSFORM = "log1p"
 
 CATEGORICAL = [
     "family",
@@ -52,3 +64,30 @@ CATEGORICAL = [
     "state",
     "type",
 ]
+
+NUMERIC = [c for c in FEATURE_COLS if c not in CATEGORICAL]
+
+# Derivado del parquet de entrenamiento original (WP-10)
+TRAINED_STORES = [1, 8, 12, 14, 17, 18, 23, 25, 27, 32, 33, 34, 36, 37, 38, 44, 45, 47, 51, 52]
+
+DATE_MIN = "2013-01-01"
+DATE_MAX = "2017-12-26"
+
+RANDOM_SEED = 42
+
+# Las 33 familias de producto vistas en entrenamiento (derivadas de data/processed/train.parquet)
+TRAINED_FAMILIES = [
+    "AUTOMOTIVE", "BABY CARE", "BEAUTY", "BEVERAGES", "BOOKS",
+    "BREAD/BAKERY", "CELEBRATION", "CLEANING", "DAIRY", "DELI",
+    "EGGS", "FROZEN FOODS", "GROCERY I", "GROCERY II", "HARDWARE",
+    "HOME AND KITCHEN I", "HOME AND KITCHEN II", "HOME APPLIANCES",
+    "HOME CARE", "LADIESWEAR", "LAWN AND GARDEN", "LINGERIE",
+    "LIQUOR,WINE,BEER", "MAGAZINES", "MEATS", "PERSONAL CARE",
+    "PET SUPPLIES", "PLAYERS AND ELECTRONICS", "POULTRY",
+    "PREPARED FOODS", "PRODUCE", "SCHOOL AND OFFICE SUPPLIES", "SEAFOOD",
+]
+
+# Artefacto de preprocesamiento del WP-23 (solo para referencia/auditoría).
+# No se usa en inferencia porque el Pipeline de sklearn en model_final.joblib
+# ya incluye el OrdinalEncoder internamente.
+PREPROCESS_BUNDLE_PATH = PROCESSED_DIR / "preprocess_bundle.joblib"
