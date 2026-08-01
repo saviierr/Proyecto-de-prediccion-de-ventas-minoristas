@@ -164,3 +164,37 @@ configurable vía `frontend/.env.development`, variable `VITE_API_BASE_URL`).
    ```bash
    npm run build
    ```
+
+---
+
+## Cómo ejecutar con Docker (WP-50)
+
+Requiere Docker y Docker Compose V2 (`docker compose`). No hace falta instalar
+Python ni Node en el host — el backend (FastAPI) y el frontend (React + Vite,
+servido con nginx) se construyen y levantan juntos con un único comando.
+
+1. (Opcional) copiar las variables de entorno de ejemplo:
+   ```bash
+   cp .env.example .env
+   ```
+   Los valores por defecto ya funcionan sin cambios (`BACKEND_PORT=8000`,
+   `FRONTEND_PORT=3000`).
+
+2. Levantar ambos servicios:
+   ```bash
+   docker compose up --build
+   ```
+
+3. Acceder a la aplicación:
+   - Frontend: `http://localhost:3000`
+   - API (docs Swagger): `http://localhost:8000/docs`
+   - Estado del backend: `http://localhost:8000/health`
+
+Los datos de referencia y el modelo entrenado (`models/model_final.joblib`) ya
+están incluidos en el repositorio, por lo que la API queda operativa (`model_loaded: true`)
+sin pasos adicionales.
+
+Para detener y liberar los contenedores:
+```bash
+docker compose down
+```

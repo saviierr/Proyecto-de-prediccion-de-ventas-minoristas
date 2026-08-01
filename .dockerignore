@@ -1,0 +1,16 @@
+.git
+__pycache__/
+*.pyc
+.venv/
+.env
+notebooks/
+docs/
+design/
+tests/
+frontend/
+data/raw/
+lake/
+scripts/
+.pytest_cache/
+.claude/
+README.md
