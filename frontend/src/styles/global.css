@@ -700,6 +700,11 @@ main {
 
 /* ---------- Tabla (Comparación) ---------- */
 
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -1032,6 +1037,24 @@ td .num {
   .readout .figure {
     border-right: none;
     border-bottom: var(--hairline);
+  }
+}
+
+/* Teléfonos: a 900px .form-grid/.compare-form__row bajan a 2 columnas, pero
+   2 columnas de ~135px siguen siendo muy angostas para un <select> (el
+   texto queda cortado) — aquí bajan a 1 columna. */
+@media (max-width: 560px) {
+  .form-grid,
+  .compare-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: var(--space-3);
+  }
+
+  .chart-wrap {
+    padding: var(--space-3);
   }
 }
 

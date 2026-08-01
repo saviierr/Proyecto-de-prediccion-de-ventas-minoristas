@@ -159,40 +159,42 @@ export default function ComparacionPage() {
             </div>
           </div>
 
-          <table>
-            <thead>
-              <tr>
-                <th className="col-rank">#</th>
-                <th>Tienda</th>
-                <th className="col-bar">Demanda esperada</th>
-                <th>Unidades</th>
-                <th>vs. promedio</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => {
-                // Ancho de la barra: proporcional al valor real de esta fila
-                // frente al máximo del lote (dato calculado en tiempo de
-                // ejecución, no un token de diseño — análogo a la geometría
-                // de una barra de gráfico).
-                const widthPct = maxPrediction > 0 ? (r.prediction / maxPrediction) * 100 : 0;
-                return (
-                  <tr key={r.store_nbr}>
-                    <td className="rank">{i + 1}</td>
-                    <td>{r.label}</td>
-                    <td>
-                      <span className="cell-bar" style={{ width: `${widthPct}%` }} />
-                    </td>
-                    <td className="num">{Math.round(r.prediction).toLocaleString("es-EC")}</td>
-                    <td className={`num ${r.deltaPct >= 0 ? "k-value--up" : "k-value--down"}`}>
-                      {r.deltaPct >= 0 ? "+" : ""}
-                      {r.deltaPct.toFixed(0)}%
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th className="col-rank">#</th>
+                  <th>Tienda</th>
+                  <th className="col-bar">Demanda esperada</th>
+                  <th>Unidades</th>
+                  <th>vs. promedio</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => {
+                  // Ancho de la barra: proporcional al valor real de esta fila
+                  // frente al máximo del lote (dato calculado en tiempo de
+                  // ejecución, no un token de diseño — análogo a la geometría
+                  // de una barra de gráfico).
+                  const widthPct = maxPrediction > 0 ? (r.prediction / maxPrediction) * 100 : 0;
+                  return (
+                    <tr key={r.store_nbr}>
+                      <td className="rank">{i + 1}</td>
+                      <td>{r.label}</td>
+                      <td>
+                        <span className="cell-bar" style={{ width: `${widthPct}%` }} />
+                      </td>
+                      <td className="num">{Math.round(r.prediction).toLocaleString("es-EC")}</td>
+                      <td className={`num ${r.deltaPct >= 0 ? "k-value--up" : "k-value--down"}`}>
+                        {r.deltaPct >= 0 ? "+" : ""}
+                        {r.deltaPct.toFixed(0)}%
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
