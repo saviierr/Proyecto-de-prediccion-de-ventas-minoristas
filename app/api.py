@@ -1,13 +1,14 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from app.schemas import (
     PredictRequest, PredictBatchRequest, PredictResponse,
-    HealthResponse, FeaturesUsed, HTTPErrorDetail
+    HealthResponse, FeaturesUsed, HTTPErrorDetail, MetaResponse, HistoryResponse
 )
 from src.predict import load_model, predict_one, predict_batch
-from src.features import FeatureError
-from src.config import DIM_STORES_PATH, OIL_CALENDAR_PATH, HOLIDAYS_PATH
+from src.features import FeatureError, HistoryNotFoundError, get_trained_stores_meta, get_history
+from src.config import DIM_STORES_PATH, OIL_CALENDAR_PATH, HOLIDAYS_PATH, TRAINED_FAMILIES, DATE_MIN, DATE_MAX
 
 model_loaded = False
 model_meta = {}
@@ -46,6 +47,14 @@ tags_metadata = [
         "name": "🏷️ Inferencia y Predicción",
         "description": "Endpoints para estimar las ventas diarias en unidades físicas de productos por tienda (individual o en lote).",
     },
+    {
+        "name": "🏷️ Metadatos",
+        "description": "Endpoints con los valores válidos para construir formularios (tiendas, familias, rango de fechas) — contrato C11.",
+    },
+    {
+        "name": "🏷️ Contexto histórico",
+        "description": "Promedio histórico REAL de ventas por tienda y familia, para comparar contra la predicción (HU-03) — contrato C13.",
+    },
 ]
 
 @asynccontextmanager
@@ -74,6 +83,24 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=lifespan
+)
+
+# CORS (WP-40 · C6): habilitado para que el frontend (Vite, http://localhost:5173)
+# pueda consumir la API desde el navegador durante el desarrollo local.
+#
+# allow_origin_regex (hardening post-WP-46): si el puerto 5173 ya está ocupado
+# (típicamente por un proceso de `npm run dev` anterior que quedó vivo), Vite
+# no falla — sube en silencio a 5174, 5175... Con allow_origins exacto a 5173
+# eso produce un bloqueo de CORS que, desde el navegador, se ve idéntico a
+# "el frontend no se conecta al backend" aunque ambos estén corriendo. El
+# regex tolera cualquier puerto de loopback (127.0.0.1/localhost), sin abrir
+# CORS a orígenes externos.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
 )
 
 @app.exception_handler(FeatureError)
@@ -125,6 +152,56 @@ def health():
         n_features=model_meta.get("n_features"),
         reference_tables=tables
     )
+
+@app.get(
+    "/meta",
+    response_model=MetaResponse,
+    tags=["🏷️ Metadatos"],
+    summary="Valores válidos para construir el formulario de predicción",
+)
+def meta():
+    """
+    Contrato C11 (WP-41): única fuente de verdad de tiendas, familias y rango de
+    fechas válidos. El frontend debe consumir este endpoint en vez de hardcodear
+    estas listas, para no desincronizarse si el modelo se reentrena con otro
+    conjunto de tiendas o familias.
+    """
+    return MetaResponse(
+        trained_stores=get_trained_stores_meta(),
+        trained_families=TRAINED_FAMILIES,
+        date_min=DATE_MIN,
+        date_max=DATE_MAX,
+    )
+
+@app.get(
+    "/history",
+    response_model=HistoryResponse,
+    tags=["🏷️ Contexto histórico"],
+    summary="Promedio histórico real de ventas para una tienda y familia",
+    responses={
+        200: {
+            "description": "Promedio, mediana y perfil por día de la semana calculados sobre datos reales.",
+            "model": HistoryResponse
+        },
+        404: {
+            "description": "No hay histórico disponible para esa combinación de tienda y familia.",
+            "model": HTTPErrorDetail
+        }
+    }
+)
+def history(
+    store_nbr: int = Query(..., description="Identificador numérico de la tienda.", examples=[1]),
+    family: str = Query(..., description="Categoría o familia del producto.", examples=["GROCERY I"]),
+):
+    """
+    Contrato C13 (WP-44 / HU-03): agregado real de `data/processed/train.parquet`
+    (el mismo dato con el que se entrenó el modelo, sin transformar). Nunca
+    incluye datos posteriores a `max(train.date)` — no hay "reales" del futuro.
+    """
+    try:
+        return get_history(store_nbr, family)
+    except HistoryNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 @app.post(
     "/predict",

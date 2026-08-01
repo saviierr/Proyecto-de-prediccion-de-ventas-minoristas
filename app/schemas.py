@@ -142,3 +142,55 @@ class HealthResponse(BaseModel):
 
 class HTTPErrorDetail(BaseModel):
     detail: str = Field(..., description="Mensaje explicativo del error en español humano.", examples=["Tienda 999 no entrenada. Valores válidos: [1, 8, 12...]"])
+
+class StoreMeta(BaseModel):
+    store_nbr: int = Field(..., description="Identificador numérico de la tienda.", examples=[44])
+    city: str = Field(..., description="Ciudad donde se ubica la tienda.", examples=["Quito"])
+    state: str = Field(..., description="Provincia/Estado de la tienda.", examples=["Pichincha"])
+
+class MetaResponse(BaseModel):
+    """Contrato C11 (WP-41): única fuente de verdad para los valores válidos del formulario del frontend."""
+    trained_stores: List[StoreMeta] = Field(..., description="Las 20 tiendas sobre las que el modelo fue entrenado, con su ciudad y provincia.")
+    trained_families: List[str] = Field(..., description="Las 33 familias de producto reconocidas por el modelo.")
+    date_min: str = Field(..., description="Fecha mínima soportada para predicción (ISO-8601).", examples=["2013-01-01"])
+    date_max: str = Field(..., description="Fecha máxima soportada para predicción (ISO-8601).", examples=["2017-12-26"])
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "trained_stores": [{"store_nbr": 44, "city": "Quito", "state": "Pichincha"}],
+                "trained_families": ["GROCERY I", "BEVERAGES"],
+                "date_min": "2013-01-01",
+                "date_max": "2017-12-26"
+            }
+        }
+    }
+
+class DowPoint(BaseModel):
+    day_of_week: int = Field(..., description="Día de la semana (1=domingo ... 7=sábado, misma convención que el resto del pipeline).", examples=[2])
+    avg_sales: float = Field(..., description="Venta promedio real para ese día de la semana.", examples=[2377.82])
+
+class HistoryResponse(BaseModel):
+    """Contrato C13 (WP-44 / HU-03): promedio histórico REAL, agregado de data/processed/train.parquet."""
+    store_nbr: int = Field(..., examples=[1])
+    family: str = Field(..., examples=["GROCERY I"])
+    avg_sales: float = Field(..., description="Venta diaria promedio histórica real para esta tienda y familia.", examples=[2220.85])
+    median_sales: float = Field(..., description="Venta diaria mediana histórica (menos sensible a picos).", examples=[2274.0])
+    n_obs: int = Field(..., description="Número de días observados históricamente para esta combinación.", examples=[1653])
+    by_day_of_week: List[DowPoint] = Field(..., description="Perfil de venta promedio por día de la semana (7 puntos).")
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "store_nbr": 1,
+                "family": "GROCERY I",
+                "avg_sales": 2220.85,
+                "median_sales": 2274.0,
+                "n_obs": 1653,
+                "by_day_of_week": [
+                    {"day_of_week": 1, "avg_sales": 1029.77},
+                    {"day_of_week": 2, "avg_sales": 2377.82}
+                ]
+            }
+        }
+    }

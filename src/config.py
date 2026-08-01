@@ -14,6 +14,11 @@ DIM_STORES_PATH = REFERENCE_DIR / "dim_stores.parquet"
 OIL_CALENDAR_PATH = REFERENCE_DIR / "oil_calendar.parquet"
 HOLIDAYS_PATH = REFERENCE_DIR / "holidays_resolved.parquet"
 
+# Contrato C12 (WP-44): generadas por scripts/build_historical_avg.py a partir
+# de data/processed/train.parquet (mismo dato real con el que se entrenó el modelo).
+HISTORICAL_AVG_PATH = REFERENCE_DIR / "historical_avg.parquet"
+HISTORICAL_AVG_DOW_PATH = REFERENCE_DIR / "historical_avg_dow.parquet"
+
 LAKE_DIR = ROOT_DIR / "lake"
 
 MODELS_DIR = ROOT_DIR / "models"

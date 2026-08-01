@@ -139,3 +139,28 @@ disposición del usuario final.
    uvicorn app.api:app --reload --port 8000
    ```
    La documentación de la API estará disponible en `http://127.0.0.1:8000/docs`.
+
+---
+
+## Cómo levantar el frontend (desarrollo)
+
+El frontend (`frontend/`) es una SPA en React + Vite que consume la API anterior.
+Requiere que la API esté corriendo en paralelo (por defecto en `http://127.0.0.1:8000`,
+configurable vía `frontend/.env.development`, variable `VITE_API_BASE_URL`).
+
+1. Instalar dependencias (usa `npm ci` para una instalación reproducible a partir de `package-lock.json`):
+   ```bash
+   cd frontend
+   npm ci
+   ```
+
+2. Con la API ya corriendo (paso anterior), arrancar el servidor de desarrollo:
+   ```bash
+   npm run dev
+   ```
+   La app estará disponible en `http://localhost:5173`.
+
+3. Build de producción:
+   ```bash
+   npm run build
+   ```

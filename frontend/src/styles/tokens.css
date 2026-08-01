@@ -1,0 +1,56 @@
+/* Contrato C16: réplica del prototipo prototipo_ui_favorita.html. Reemplaza
+   C15 (WP-45) por instrucción explícita del usuario, con tokens de marca
+   fieles al prototipo. Tres correcciones de contraste sobre los valores
+   originales del prototipo, verificadas con la fórmula de contraste
+   relativo (no a ojo) — mismo criterio que WP-41/44/45:
+
+   1) --mint (#0F9D58) como texto daba 3.1-3.5:1 en sus tres usos (sobre
+      blanco, sobre --paper, sobre su propio fondo de tinte al 10%) — todos
+      por debajo de 4.5:1 AA. Se agrega --mint-on-tint (#0C7F47, ~5:1) para
+      TODO uso de texto; --mint original queda solo para trazos/rellenos no
+      textuales (leyenda del gráfico, puntos de estado).
+   2) --clay (#C0432B) sobre --clay-soft daba 4.45:1 (falla por 0.05). Se
+      agrega --clay-on-tint (#BE422A, 4.54:1) para texto sobre fondos de
+      tinte; sobre blanco el --clay original ya cumple (5.15:1).
+   3) --muted (#6A756E) sobre --paper daba 4.32:1 (falla). Se ajusta a
+      #67726B (4.51:1 sobre --paper, 5.0:1 sobre blanco) — cambio casi
+      imperceptible visualmente, cumple en ambos fondos donde se usa.
+   4) El anillo de foco por teclado en --amber sobre blanco/--paper solo
+      daba 2.1-2.3:1 (no textual, pero por debajo del 3:1 mínimo de WCAG
+      1.4.11 para indicadores de foco). Se usa --forest para focus-visible
+      en su lugar (8-9:1), reservando --amber para acentos decorativos. */
+:root {
+  --ink: #14231b;
+  --forest: #0f5132;
+  --forest-deep: #0a3d26;
+  --forest-soft: #1b6b45;
+  --paper: #f1f4f0;
+  --card: #ffffff;
+  --line: #e2e7e1;
+  --muted: #67726b;
+  --amber: #e0a008;
+  --amber-soft: #fbf1d8;
+  --mint: #0f9d58;
+  --mint-on-tint: #0c7f47;
+  --clay: #c0432b;
+  --clay-on-tint: #be422a;
+  --clay-soft: #fbebe8;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(20, 35, 27, 0.04), 0 8px 24px -12px rgba(20, 35, 27, 0.12);
+
+  /* Tipografía (frontend/src/main.jsx: @fontsource, autohospedadas). */
+  --display: "Space Grotesk", sans-serif;
+  --body: "Inter", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+
+  --hairline: 1px solid var(--line);
+  --transition-fast: 150ms ease;
+}
