@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -85,19 +86,22 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS (WP-40 · C6): habilitado para que el frontend (Vite, http://localhost:5173)
-# pueda consumir la API desde el navegador durante el desarrollo local.
-#
-# allow_origin_regex (hardening post-WP-46): si el puerto 5173 ya está ocupado
-# (típicamente por un proceso de `npm run dev` anterior que quedó vivo), Vite
-# no falla — sube en silencio a 5174, 5175... Con allow_origins exacto a 5173
-# eso produce un bloqueo de CORS que, desde el navegador, se ve idéntico a
-# "el frontend no se conecta al backend" aunque ambos estén corriendo. El
-# regex tolera cualquier puerto de loopback (127.0.0.1/localhost), sin abrir
-# CORS a orígenes externos.
+# CORS (WP-40 · C6, WP-51): habilitado para que el frontend pueda consumir la
+# API desde el navegador. En desarrollo local (Vite) se toleran orígenes
+# variables de loopback vía allow_origin_regex; en producción (WP-51) se agrega
+# el/los orígenes públicos del frontend desplegado a través de la variable de
+# entorno CORS_ALLOWED_ORIGINS (lista separada por comas), sin la cual el
+# frontend público queda bloqueado por CORS aunque ambos servicios respondan
+# correctamente por separado.
+_extra_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", *_extra_origins],
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
