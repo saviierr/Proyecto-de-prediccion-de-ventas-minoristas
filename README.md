@@ -14,13 +14,11 @@ mejor las compras, el inventario y el reabastecimiento.
 5. [Arquitectura de la solución](#arquitectura-de-la-solución)
 6. [Tecnologías principales](#tecnologías-principales)
 7. [Requisitos e instalación](#requisitos-e-instalación)
-8. [Variables de entorno](#variables-de-entorno)
 9. [Manual de uso](#manual-de-uso)
 10. [Documentación de la API](#documentación-de-la-api)
 11. [Estructura del repositorio](#estructura-del-repositorio)
-12. [Evidencias](#evidencias)
-13. [Cómo reproducir el entrenamiento del modelo](#cómo-reproducir-el-entrenamiento-del-modelo)
-14. [Estado del proyecto](#estado-del-proyecto)
+12. [Cómo reproducir el entrenamiento del modelo](#cómo-reproducir-el-entrenamiento-del-modelo)
+13. [Estado del proyecto](#estado-del-proyecto)
 
 ---
 
@@ -269,8 +267,6 @@ toma alguien de una tienda o de logística:
   específica, para entender el patrón antes de confiar en una predicción
   puntual.
 
-Ver capturas de cada pantalla en la sección [Evidencias](#evidencias).
-
 ---
 
 ## Documentación de la API
@@ -328,17 +324,6 @@ en [Arquitectura de la solución](#arquitectura-de-la-solución).
 ├── design/                  # Investigación y diseño de la aplicación (UX/UI)
 └── docs/                    # Informes, planes y documentación del proyecto
 ```
-
----
-
-## Evidencias
-
-*Capturas de la aplicación funcionando — Inicio, una predicción con
-resultado, la comparación multi-tienda y la vista en celular.*
-
-> Pendiente: esta sección se completa con capturas reales apenas estén
-> disponibles.
-
 ---
 
 ## Cómo reproducir el entrenamiento del modelo
