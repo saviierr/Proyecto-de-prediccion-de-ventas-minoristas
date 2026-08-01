@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { getHealth, getMeta } from "../../api/predictApi.js";
+import { useBackendPing } from "../../hooks/useBackendPing.js";
 import { IconHome, IconPredict, IconContext, IconCompare } from "../icons/icons.jsx";
 import logoCF from "../img/LOGO-CF.png";
 
@@ -19,13 +19,8 @@ const links = [
  * efectivamente sirve (LightGBM, ver app/api.py).
  */
 export default function Sidebar() {
-  const [health, setHealth] = useState(null);
-  const [meta, setMeta] = useState(null);
-
-  useEffect(() => {
-    getHealth().then(setHealth).catch(() => { });
-    getMeta().then(setMeta).catch(() => { });
-  }, []);
+  const health = useBackendPing(getHealth);
+  const meta = useBackendPing(getMeta);
 
   return (
     <aside className="side">
@@ -52,11 +47,19 @@ export default function Sidebar() {
       </nav>
 
       <footer>
-        Modelo: <b>{health ? health.algorithm : "Cargando…"}</b>
+        Modelo:{" "}
+        <b>
+          {health.state === "ok"
+            ? health.data.algorithm
+            : health.state === "error"
+              ? "No disponible"
+              : "Cargando…"}
+        </b>
         <br />
-        Versión: <b>{health ? health.model_version : "—"}</b>
+        Versión: <b>{health.state === "ok" ? health.data.model_version : "—"}</b>
         <br />
-        Histórico: <b>{meta ? `${meta.date_min} a ${meta.date_max}` : "—"}</b>
+        Histórico:{" "}
+        <b>{meta.state === "ok" ? `${meta.data.date_min} a ${meta.data.date_max}` : "—"}</b>
       </footer>
     </aside>
   );

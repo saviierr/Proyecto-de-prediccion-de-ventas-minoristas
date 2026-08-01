@@ -1,30 +1,14 @@
-import { useEffect, useState } from "react";
 import { getHealth } from "../../api/predictApi.js";
+import { useBackendPing } from "../../hooks/useBackendPing.js";
 
 /**
  * Réplica de los "pills" del topbar del prototipo. El punto de color nunca
  * es el único indicador de estado (HU-10) — siempre va acompañado de texto.
  */
 export default function BackendStatusBadge() {
-  const [status, setStatus] = useState({ state: "pending" });
+  const status = useBackendPing(getHealth);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    getHealth()
-      .then((data) => {
-        if (!cancelled) setStatus({ state: "ok", data });
-      })
-      .catch((error) => {
-        if (!cancelled) setStatus({ state: "error", message: error.message });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (status.state === "pending") {
+  if (status.state === "checking") {
     return (
       <span className="pill">
         <span className="dot dot--pending" aria-hidden="true" />
