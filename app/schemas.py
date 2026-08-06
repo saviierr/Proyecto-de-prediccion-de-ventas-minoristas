@@ -1,12 +1,18 @@
 from pydantic import BaseModel, Field, field_validator
 import datetime as dt
 from typing import Optional, List, Dict
-from src.config import TRAINED_STORES, TRAINED_FAMILIES, DATE_MIN, DATE_MAX
+from src.config import (
+    TRAINED_STORES, TRAINED_FAMILIES,
+    TRAIN_CUTOFF_DATE, FORECAST_ORIGIN, FORECAST_HORIZON_EXTENDED,
+)
 
 class PredictRequest(BaseModel):
     date: dt.date = Field(
         ...,
-        description="Fecha para la estimación de ventas en formato ISO (YYYY-MM-DD). Rango permitido: 2013-01-01 a 2017-12-26.",
+        description=(
+            "Fecha para la estimación de ventas en formato ISO (YYYY-MM-DD). "
+            f"Solo pronóstico a futuro: rango permitido {FORECAST_ORIGIN} a {FORECAST_HORIZON_EXTENDED}."
+        ),
         examples=["2017-08-16"]
     )
     store_nbr: int = Field(
@@ -44,8 +50,16 @@ class PredictRequest(BaseModel):
     @classmethod
     def validate_date(cls, v: dt.date) -> dt.date:
         date_str = v.isoformat()
-        if date_str < DATE_MIN or date_str > DATE_MAX:
-            raise ValueError(f"Fecha {date_str} fuera de rango. Valores válidos: {DATE_MIN} a {DATE_MAX}")
+        if date_str <= TRAIN_CUTOFF_DATE:
+            raise ValueError(
+                f"Fecha {date_str} es anterior o igual al corte de entrenamiento del modelo "
+                f"({TRAIN_CUTOFF_DATE}). Este sistema solo proyecta ventas a futuro, "
+                f"desde {FORECAST_ORIGIN}."
+            )
+        if date_str > FORECAST_HORIZON_EXTENDED:
+            raise ValueError(
+                f"Fecha {date_str} fuera de rango. Valores válidos: {FORECAST_ORIGIN} a {FORECAST_HORIZON_EXTENDED}"
+            )
         return v
 
     model_config = {
@@ -86,6 +100,7 @@ class FeaturesUsed(BaseModel):
     is_holiday: int = Field(..., description="Indicador binario (1 si es feriado aplicable a la tienda/ciudad, 0 si no).", examples=[0])
     is_event: int = Field(..., description="Indicador binario (1 si ocurrió un evento especial como terremoto o mundial, 0 si no).", examples=[0])
     oil_is_fallback: bool = Field(..., description="Indica si se usó el último precio del petróleo conocido como respaldo.", examples=[False])
+    is_extended_horizon: bool = Field(..., description="Indica si la fecha excede el horizonte con datos de petróleo observados (pronóstico extendido, menor confianza).", examples=[False])
 
 class PredictResponse(BaseModel):
     prediction: float = Field(..., description="Predicción del volumen de ventas estimado para el día/tienda/familia en unidades físicas.", examples=[6671.22])
@@ -107,7 +122,8 @@ class PredictResponse(BaseModel):
                     "dcoilwtico": 46.80,
                     "is_holiday": 0,
                     "is_event": 0,
-                    "oil_is_fallback": False
+                    "oil_is_fallback": False,
+                    "is_extended_horizon": False
                 }
             }
         }
@@ -152,7 +168,7 @@ class MetaResponse(BaseModel):
     """Contrato C11 (WP-41): única fuente de verdad para los valores válidos del formulario del frontend."""
     trained_stores: List[StoreMeta] = Field(..., description="Las 20 tiendas sobre las que el modelo fue entrenado, con su ciudad y provincia.")
     trained_families: List[str] = Field(..., description="Las 33 familias de producto reconocidas por el modelo.")
-    date_min: str = Field(..., description="Fecha mínima soportada para predicción (ISO-8601).", examples=["2013-01-01"])
+    date_min: str = Field(..., description="Fecha mínima soportada para predicción (ISO-8601).", examples=["2017-08-16"])
     date_max: str = Field(..., description="Fecha máxima soportada para predicción (ISO-8601).", examples=["2017-12-26"])
 
     model_config = {
@@ -160,7 +176,7 @@ class MetaResponse(BaseModel):
             "example": {
                 "trained_stores": [{"store_nbr": 44, "city": "Quito", "state": "Pichincha"}],
                 "trained_families": ["GROCERY I", "BEVERAGES"],
-                "date_min": "2013-01-01",
+                "date_min": "2017-08-16",
                 "date_max": "2017-12-26"
             }
         }

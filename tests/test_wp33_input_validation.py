@@ -88,3 +88,17 @@ def test_9_extra_unknown_fields_are_ignored():
     with TestClient(app) as client:
         response = client.post("/predict", json=payload)
         assert response.status_code == 200
+
+@pytest.mark.parametrize("past_date", ["2015-06-01", "2017-08-15"])
+def test_10_date_at_or_before_train_cutoff_rejected(past_date):
+    """
+    DoD (contrato C14): una fecha igual o anterior al corte de entrenamiento del
+    modelo (2017-08-15) no es un pronóstico, es reconsultar un dato ya visto en
+    entrenamiento. Debe rechazarse con 422, incluso si la fecha en sí es válida
+    en formato ISO-8601 y está dentro del dataset histórico.
+    """
+    payload = {**VALID_PAYLOAD, "date": past_date}
+    with TestClient(app) as client:
+        response = client.post("/predict", json=payload)
+        assert response.status_code == 422
+        assert "corte de entrenamiento" in response.text

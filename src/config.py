@@ -78,6 +78,16 @@ TRAINED_STORES = [1, 8, 12, 14, 17, 18, 23, 25, 27, 32, 33, 34, 36, 37, 38, 44, 
 DATE_MIN = "2013-01-01"
 DATE_MAX = "2017-12-26"
 
+# Contrato C14 (WP-53): rango público de pronóstico, distinto de DATE_MIN/DATE_MAX
+# (esos gobiernan la cobertura interna de build_features(), no lo que el producto
+# ofrece como "predicción"). El modelo final se reentrena con todo date <=
+# TRAIN_CUTOFF_DATE (ver Preprocesamiento_y_muestreo.ipynb) — predecir en o antes
+# de esa fecha no sería un pronóstico, sería reconsultar un dato ya memorizado.
+TRAIN_CUTOFF_DATE = "2017-08-15"
+FORECAST_ORIGIN = "2017-08-16"              # primer día pronosticable
+FORECAST_HORIZON_OBSERVED = "2017-08-31"    # límite con dcoilwtico real (fin test Kaggle)
+FORECAST_HORIZON_EXTENDED = DATE_MAX        # límite con fallback de petróleo/feriado
+
 RANDOM_SEED = 42
 
 # Las 33 familias de producto vistas en entrenamiento (derivadas de data/processed/train.parquet)

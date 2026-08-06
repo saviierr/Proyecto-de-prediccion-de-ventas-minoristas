@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app.api import app
-from src.config import TRAINED_STORES, TRAINED_FAMILIES, DATE_MIN, DATE_MAX
+from src.config import TRAINED_STORES, TRAINED_FAMILIES, FORECAST_ORIGIN, FORECAST_HORIZON_EXTENDED
 
 def test_1_meta_returns_200_with_full_shape():
     """DoD: GET /meta responde 200 con el shape completo del contrato C11."""
@@ -41,11 +41,11 @@ def test_4_trained_families_match_config_exactly():
         assert sorted(data["trained_families"]) == sorted(TRAINED_FAMILIES)
 
 def test_5_date_range_matches_config():
-    """DoD: date_min y date_max reflejan el rango real soportado por el backend."""
+    """DoD: date_min y date_max reflejan el rango de pronóstico a futuro (contrato C14)."""
     with TestClient(app) as client:
         data = client.get("/meta").json()
-        assert data["date_min"] == DATE_MIN
-        assert data["date_max"] == DATE_MAX
+        assert data["date_min"] == FORECAST_ORIGIN
+        assert data["date_max"] == FORECAST_HORIZON_EXTENDED
 
 def test_6_meta_documented_in_openapi_schema():
     """DoD: /meta aparece documentado en /openapi.json, igual que el resto de endpoints."""

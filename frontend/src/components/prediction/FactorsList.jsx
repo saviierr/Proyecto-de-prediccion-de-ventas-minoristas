@@ -37,6 +37,8 @@ export default function FactorsList({ featuresUsed, onpromotion, date }) {
         técnicas.
         {featuresUsed.oil_is_fallback &&
           " Precio de petróleo estimado (dato no disponible para esta fecha)."}
+        {featuresUsed.is_extended_horizon &&
+          " Pronóstico extendido: más allá de la fecha con datos de petróleo observados, menor confianza."}
       </p>
     </>
   );

@@ -90,7 +90,7 @@ export default function ContextoPage() {
 
       <div className="card panel">
         <form onSubmit={handleSubmit} noValidate className="form-grid">
-          <Field label="Fecha" hint={`Entre ${meta.date_min} y ${meta.date_max}`}>
+          <Field label="Fecha" hint={`Fecha a pronosticar (desde ${meta.date_min} hasta ${meta.date_max})`}>
             <input
               type="date"
               className="input"

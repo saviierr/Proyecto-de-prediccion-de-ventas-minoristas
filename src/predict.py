@@ -2,7 +2,7 @@
 import joblib
 import numpy as np
 from functools import lru_cache
-from src.config import MODEL_PATH, FEATURE_COLS
+from src.config import MODEL_PATH, FEATURE_COLS, FORECAST_HORIZON_OBSERVED
 from src.features import build_features
 
 @lru_cache(maxsize=1)
@@ -45,7 +45,8 @@ def predict_one(date_str: str, store_nbr: int, family: str, onpromotion: float) 
         "dcoilwtico": float(df_features["dcoilwtico"].iloc[0]),
         "is_holiday": int(df_features["is_holiday"].iloc[0]),
         "is_event": int(df_features["is_event"].iloc[0]),
-        "oil_is_fallback": df_features.attrs.get("oil_is_fallback", False)
+        "oil_is_fallback": df_features.attrs.get("oil_is_fallback", False),
+        "is_extended_horizon": date_str > FORECAST_HORIZON_OBSERVED
     }
     
     return {
