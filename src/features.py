@@ -5,7 +5,7 @@ from datetime import datetime
 from functools import lru_cache
 from src.config import (
     DIM_STORES_PATH, OIL_CALENDAR_PATH, HOLIDAYS_PATH,
-    HISTORICAL_AVG_PATH, HISTORICAL_AVG_DOW_PATH,
+    HISTORICAL_AVG_PATH, HISTORICAL_AVG_DOW_PATH, HISTORICAL_AVG_MONTH_PATH,
     FEATURE_COLS, DATE_MIN, DATE_MAX, TRAINED_FAMILIES, TRAINED_STORES
 )
 
@@ -61,26 +61,88 @@ def _load_historical_avg():
 def _load_historical_avg_dow():
     return pd.read_parquet(HISTORICAL_AVG_DOW_PATH)
 
-def get_history(store_nbr: int, family: str) -> dict:
-    """Contrato C13 (WP-44 / HU-03): promedio histórico real por tienda+familia."""
+@lru_cache(maxsize=1)
+def _load_historical_avg_month():
+    return pd.read_parquet(HISTORICAL_AVG_MONTH_PATH)
+
+def get_historical_context(store_nbr: int, family: str) -> dict | None:
+    """
+    Snapshot histórico real para una tienda+familia (WP-55): promedio, mediana,
+    desviación estándar, mínimo/máximo y percentiles reales — fuente única para
+    las narrativas de src/explain.py y para GET /history. None si no hay
+    histórico (no debería ocurrir para tienda/familia entrenadas, ver WP-44).
+    """
     avg_df = _load_historical_avg()
     row = avg_df[(avg_df["store_nbr"] == store_nbr) & (avg_df["family"] == family)]
     if row.empty:
+        return None
+    r = row.iloc[0]
+    return {
+        "avg_sales": float(r["avg_sales"]),
+        "median_sales": float(r["median_sales"]),
+        "n_obs": int(r["n_obs"]),
+        "std_sales": float(r["std_sales"]),
+        "min_sales": float(r["min_sales"]),
+        "max_sales": float(r["max_sales"]),
+        "p10": float(r["p10"]),
+        "p25": float(r["p25"]),
+        "p75": float(r["p75"]),
+        "p90": float(r["p90"]),
+        "p95": float(r["p95"]),
+        "year_min": int(r["year_min"]),
+        "year_max": int(r["year_max"]),
+    }
+
+def get_historical_avg_for_day_of_week(store_nbr: int, family: str, day_of_week: int) -> float | None:
+    """Promedio histórico real de ESE día de la semana (WP-44/WP-55), o None si no hay fila."""
+    dow_df = _load_historical_avg_dow()
+    row = dow_df[
+        (dow_df["store_nbr"] == store_nbr) & (dow_df["family"] == family)
+        & (dow_df["day_of_week"] == day_of_week)
+    ]
+    return float(row.iloc[0]["avg_sales"]) if not row.empty else None
+
+def get_historical_avg_for_month(store_nbr: int, family: str, month: int) -> float | None:
+    """Promedio histórico real de ESE mes (WP-55), o None si no hay fila."""
+    month_df = _load_historical_avg_month()
+    row = month_df[
+        (month_df["store_nbr"] == store_nbr) & (month_df["family"] == family)
+        & (month_df["month"] == month)
+    ]
+    return float(row.iloc[0]["avg_sales"]) if not row.empty else None
+
+def get_history(store_nbr: int, family: str) -> dict:
+    """Contrato C13 (WP-44 / HU-03, extendido WP-55): promedio histórico real por tienda+familia."""
+    ctx = get_historical_context(store_nbr, family)
+    if ctx is None:
         raise HistoryNotFoundError("No hay histórico disponible para esa tienda y familia.")
 
-    r = row.iloc[0]
     dow_df = _load_historical_avg_dow()
     dow_rows = (
         dow_df[(dow_df["store_nbr"] == store_nbr) & (dow_df["family"] == family)]
         .sort_values("day_of_week")
     )
 
+    years_observed = (
+        str(ctx["year_min"]) if ctx["year_min"] == ctx["year_max"]
+        else f"{ctx['year_min']}–{ctx['year_max']}"
+    )
+
     return {
         "store_nbr": store_nbr,
         "family": family,
-        "avg_sales": float(r["avg_sales"]),
-        "median_sales": float(r["median_sales"]),
-        "n_obs": int(r["n_obs"]),
+        "avg_sales": ctx["avg_sales"],
+        "median_sales": ctx["median_sales"],
+        "n_obs": ctx["n_obs"],
+        "years_observed": years_observed,
+        "std_sales": ctx["std_sales"],
+        "min_sales": ctx["min_sales"],
+        "max_sales": ctx["max_sales"],
+        "p10": ctx["p10"],
+        "p25": ctx["p25"],
+        "p75": ctx["p75"],
+        "p90": ctx["p90"],
+        "p95": ctx["p95"],
         "by_day_of_week": [
             {"day_of_week": int(d["day_of_week"]), "avg_sales": float(d["avg_sales"])}
             for _, d in dow_rows.iterrows()
@@ -133,25 +195,33 @@ def build_features(date_str: str, store_nbr: int, family: str, onpromotion: floa
         
     is_holiday = 0
     is_event = 0
-    
+    holiday_description = None
+    event_description = None
+
     day_holidays = holidays_df[holidays_df["date"] == ts]
     if not day_holidays.empty:
         has_workday = (day_holidays["is_workday"] == True).any()
         for _, row in day_holidays.iterrows():
             if row["type"] == "Event":
                 is_event = 1
+                event_description = row["description"]
                 continue
-                
+
             if not has_workday:
                 loc = row["locale"]
                 loc_name = row["locale_name"]
                 if loc == "National":
                     is_holiday = 1
+                    holiday_description = row["description"]
                 elif loc == "Regional" and loc_name == state:
                     is_holiday = 1
+                    holiday_description = row["description"]
                 elif loc == "Local" and loc_name == city:
                     is_holiday = 1
-                    
+                    holiday_description = row["description"]
+
+    holiday_description = holiday_description or event_description
+
     row_dict = {
         "store_nbr": store_nbr,
         "family": family,
@@ -174,6 +244,7 @@ def build_features(date_str: str, store_nbr: int, family: str, onpromotion: floa
     
     df = pd.DataFrame([row_dict], columns=FEATURE_COLS)
     df.attrs["oil_is_fallback"] = oil_is_fallback
+    df.attrs["holiday_description"] = holiday_description
     return df
 
 def build_features_batch(records: list[dict]) -> pd.DataFrame:

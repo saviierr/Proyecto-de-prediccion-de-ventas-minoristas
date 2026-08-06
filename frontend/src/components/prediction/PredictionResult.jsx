@@ -4,19 +4,21 @@ import { formatDateEs } from "../../utils/formatDate.js";
 
 /**
  * Réplica del ".readout" del prototipo (figure + detail). El chip de
- * desviación y el "rmeta" son opcionales: dependen de que GET /history haya
- * resuelto para esta tienda/familia (contrato C13, WP-44). Si no está
- * disponible todavía o falló, el número principal se muestra igual — el
- * contexto histórico es un enriquecimiento, no un bloqueo (HU-01).
+ * desviación y el "rmeta" de promedio son opcionales: dependen de que
+ * GET /history haya resuelto para esta tienda/familia (contrato C13, WP-44).
+ * Si no está disponible todavía o falló, el número principal se muestra
+ * igual — el contexto histórico es un enriquecimiento, no un bloqueo (HU-01).
  *
- * "Confianza del modelo · alta" no es una cifra inventada: las 660
- * combinaciones tienda×familia entrenadas tienen todas ≥1.653 observaciones
- * reales (verificado en WP-44), así que el piso de confianza es
- * consistentemente alto para cualquier combinación válida.
+ * WP-55: se retiró el bloque "Confianza del modelo · alta" (era un string
+ * fijo, nunca variaba con la predicción — ver docs/WP-55_resultados_explicabilidad.md).
+ * En su lugar, el rango esperado y el R² vienen de explanation (contrato C16),
+ * calculados por predicción a partir del RMSE/R² reales de validación del
+ * modelo (models/model_final.joblib), nunca inventados en el frontend.
  */
 export default function PredictionResult({ result, history, onpromotion, date }) {
   const deltaPct = history ? ((result.prediction - history.avg_sales) / history.avg_sales) * 100 : null;
   const dateLabel = formatDateEs(date);
+  const { explanation } = result;
 
   return (
     <div className="card readout result-enter" role="status">
@@ -34,16 +36,29 @@ export default function PredictionResult({ result, history, onpromotion, date })
         {history && (
           <div className="rmeta">
             Promedio de referencia <b>{Math.round(history.avg_sales).toLocaleString("es-EC")}</b>
+          </div>
+        )}
+
+        {explanation && (
+          <div className="rmeta">
+            Rango esperado{" "}
+            <b>
+              {Math.round(explanation.interval_low).toLocaleString("es-EC")}–
+              {Math.round(explanation.interval_high).toLocaleString("es-EC")}
+            </b>
             <br />
-            Confianza del modelo · alta (
-            <b>{history.n_obs.toLocaleString("es-EC")}</b> días observados)
+            <span className="rmeta-basis">
+              {explanation.interval_basis} · R² {explanation.model_r2.toFixed(2)} en validación
+            </span>
           </div>
         )}
       </div>
 
       <div className="detail">
         <h4>Qué está moviendo esta cifra</h4>
-        <FactorsList featuresUsed={result.features_used} onpromotion={onpromotion} date={date} />
+        {explanation && (
+          <FactorsList explanation={explanation} featuresUsed={result.features_used} />
+        )}
       </div>
     </div>
   );

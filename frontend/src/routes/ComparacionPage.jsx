@@ -11,6 +11,28 @@ const MAX_STORES = 10; // contrato C4: POST /predict/batch acepta máximo 10 ít
 const emptyForm = { family: "", date: "" };
 
 /**
+ * WP-55: convierte el ranking en una recomendación fundamentada — combina la
+ * posición real, la desviación real contra el propio histórico de esa tienda
+ * (contrato C13) y el factor de mayor peso real que el modelo usó para ESA
+ * fila concreta (contrato C16, TreeSHAP). Nada de esto es texto fijo: cambia
+ * fila por fila porque los datos que lo alimentan cambian fila por fila.
+ */
+function rowReason(row, rank, total) {
+  const posClause =
+    rank === 1
+      ? "ocupa el primer lugar"
+      : rank === total
+        ? "aparece en el último lugar de esta comparación"
+        : `ocupa la posición ${rank} de ${total}`;
+  const deltaClause =
+    row.deltaPct >= 0
+      ? `vende un ${row.deltaPct.toFixed(0)}% más que su propio promedio histórico para esta fecha`
+      : `vende un ${Math.abs(row.deltaPct).toFixed(0)}% menos que su propio promedio histórico para esta fecha`;
+  const driver = row.topFeature ? ` ${row.topFeature.narrative}` : "";
+  return `${row.label} ${posClause}: ${deltaClause}.${driver}`;
+}
+
+/**
  * HU-05/HU-06 (User Flow 2, WP-13): comparación multi-tienda para priorizar
  * despachos. Usa POST /predict/batch (una sola llamada para las N tiendas
  * seleccionadas, contrato C4) y GET /history por tienda (contrato C13) para
@@ -70,7 +92,8 @@ export default function ComparacionPage() {
         const s = storeMeta.get(store_nbr);
         const prediction = predictions[i].prediction;
         const deltaPct = ((prediction - histories[i].avg_sales) / histories[i].avg_sales) * 100;
-        return { store_nbr, label: `${s.city} · Tienda ${store_nbr}`, prediction, deltaPct };
+        const topFeature = predictions[i].explanation?.top_features?.[0] ?? null;
+        return { store_nbr, label: `${s.city} · Tienda ${store_nbr}`, prediction, deltaPct, topFeature };
       });
       combined.sort((a, b) => b.prediction - a.prediction);
 
@@ -194,6 +217,23 @@ export default function ComparacionPage() {
                 })}
               </tbody>
             </table>
+          </div>
+
+          <div className="context-explanation">
+            <h4>Por qué este orden</h4>
+            <ul className="factor-narratives">
+              {rows.map((r, i) => {
+                const up = (r.topFeature?.impact_pct ?? r.deltaPct) >= 0;
+                return (
+                  <li className="factor-narrative" key={r.store_nbr}>
+                    <span className={`factor-narrative__impact ${up ? "up" : "down"}`}>
+                      {up ? "▲" : "▼"} #{i + 1}
+                    </span>
+                    <p className="factor-narrative__text">{rowReason(r, i + 1, rows.length)}</p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       )}

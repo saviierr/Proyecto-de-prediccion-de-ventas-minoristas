@@ -60,6 +60,38 @@ comparadas favorablemente contra un baseline de media histórica por tienda+fami
 - **Correlaciones vs. causalidad:** las relaciones aprendidas (p. ej. con `dcoilwtico`)
   son asociaciones, no relaciones causales.
 
+## Explicabilidad por predicción (WP-55)
+
+Cada predicción servida por la API viene acompañada de una descomposición real por
+característica (contrato C16), no de un texto fijo:
+
+- **Método:** TreeSHAP nativo de LightGBM (`Booster.predict(..., pred_contrib=True)`),
+  el mismo algoritmo exacto que usa `shap.TreeExplainer` para modelos de árboles — sin
+  depender del paquete `shap` (no instalado en este proyecto; LightGBM ya lo expone de
+  forma nativa). Identidad verificada por test: `expected_value + Σ contribuciones ==
+  log_pred` con una diferencia < 1e-6.
+- **Traducción log→%:** el target es `log1p(sales)`, así que las contribuciones SHAP
+  viven en espacio logarítmico. Se traducen a un "impacto %" con la aproximación
+  multiplicativa estándar `impact_pct = (exp(contribución) − 1) × 100`. Es exacta si el
+  target fuera `log(x)` puro; el error introducido por el `+1` de `log1p` es despreciable
+  para ventas > 10 unidades, pero no es una identidad matemática perfecta — se documenta
+  aquí para que quede explícito en el informe final.
+- **Rango esperado (`interval_low`/`interval_high`):** `predicción ± RMSE de validación`
+  (293.36 unidades, tabla de arriba). **No es un intervalo de confianza estadístico
+  riguroso** (asumiría residuos con varianza constante y aproximadamente normales, lo
+  cual no se verificó formalmente) — es una aproximación honesta y declarada como tal en
+  la propia respuesta de la API (`interval_basis`), reemplazando la etiqueta anterior
+  "Confianza del modelo · alta", que era un string fijo que no variaba con la predicción.
+- **Narrativas de negocio:** cada característica del top 5 por magnitud se traduce a una
+  frase en español anclada en datos históricos reales (`data/reference/historical_avg*.parquet`,
+  descripción real del feriado desde `holidays_resolved.parquet`) — nunca un texto genérico
+  desconectado del resultado. Ver `src/explain.py`.
+- **Extrapolación por año:** los modelos de árboles no extrapolan tendencias más allá del
+  rango de valores vistos en entrenamiento (`year` ∈ [2013, 2017]). Para fechas con
+  `year > 2017`, la API expone `explanation.caveat` advirtiendo que ese factor pesa menos
+  de lo esperable y que la predicción se apoya sobre todo en estacionalidad (mes, día de
+  semana) y el perfil histórico de la tienda, no en una proyección de tendencia año a año.
+
 ## Reproducibilidad
 - **Semilla:** 42 en todo el pipeline.
 - **Preprocesamiento:** embebido en el pipeline serializado (OrdinalEncoder para

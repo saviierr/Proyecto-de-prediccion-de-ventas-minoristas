@@ -1,44 +1,38 @@
 /**
- * HU-02: traduce features_used (contrato C4) a lenguaje humano. Ningún nombre
- * de campo técnico (is_holiday, dcoilwtico...) debe llegar a pantalla.
- * Réplica de los ".factor" chips del prototipo (punto de color + texto — el
- * color nunca es el único portador de significado, HU-10).
+ * WP-55: ya no traduce flags booleanos a chips sin magnitud ("Feriado",
+ * "12 unidades en promoción"). Consume result.explanation.top_features —
+ * la contribución real de cada característica a ESTA predicción concreta
+ * (TreeSHAP nativo de LightGBM, ver src/explain.py) — y renderiza la
+ * narrativa que el backend ya generó a partir de datos históricos reales.
+ * Ningún nombre de campo técnico (is_holiday, dcoilwtico...) llega a
+ * pantalla suelto; solo aparece dentro de la frase de negocio ya construida.
  */
-function isWeekend(dateStr) {
-  const day = new Date(`${dateStr}T00:00:00Z`).getUTCDay(); // 0=domingo, 6=sábado
-  return day === 0 || day === 6;
-}
-
-export default function FactorsList({ featuresUsed, onpromotion, date }) {
-  const weekend = isWeekend(date);
-  const items = [];
-
-  if (featuresUsed.is_holiday) items.push({ fi: "holiday", text: "Feriado" });
-  if (featuresUsed.is_event) items.push({ fi: "event", text: "Evento especial" });
-  if (weekend) items.push({ fi: "weekend", text: "Fin de semana" });
-  if (onpromotion > 0) items.push({ fi: "promo", text: `${onpromotion} unidades en promoción` });
-
-  if (items.length === 0) {
-    items.push({ fi: "neutral", text: "Día regular, sin feriado" });
-  }
+export default function FactorsList({ explanation, featuresUsed }) {
+  const { top_features: topFeatures, caveat } = explanation;
 
   return (
     <>
-      <div className="factors">
-        {items.map((item) => (
-          <span className="factor" key={item.text}>
-            <i className={`fi ${item.fi}`} aria-hidden="true" />
-            {item.text}
-          </span>
-        ))}
-      </div>
+      <ul className="factor-narratives">
+        {topFeatures.map((f) => {
+          const up = f.impact_pct >= 0;
+          return (
+            <li className="factor-narrative" key={f.feature}>
+              <span className={`factor-narrative__impact ${up ? "up" : "down"}`}>
+                {up ? "▲" : "▼"} {Math.abs(f.impact_pct).toFixed(0)}%
+              </span>
+              <p className="factor-narrative__text">{f.narrative}</p>
+            </li>
+          );
+        })}
+      </ul>
       <p className="note">
-        Los factores se traducen a lenguaje de negocio — nunca se muestran nombres de variables
-        técnicas.
+        Explicación calculada con TreeSHAP (LightGBM) sobre esta predicción específica — no es un
+        texto fijo.
         {featuresUsed.oil_is_fallback &&
           " Precio de petróleo estimado (dato no disponible para esta fecha)."}
         {featuresUsed.is_extended_horizon &&
           " Pronóstico extendido: más allá de la fecha con datos de petróleo observados, menor confianza."}
+        {caveat && ` ${caveat}`}
       </p>
     </>
   );

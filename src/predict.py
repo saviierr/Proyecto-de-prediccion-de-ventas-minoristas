@@ -4,6 +4,7 @@ import numpy as np
 from functools import lru_cache
 from src.config import MODEL_PATH, FEATURE_COLS, FORECAST_HORIZON_OBSERVED
 from src.features import build_features
+from src.explain import explain_prediction
 
 @lru_cache(maxsize=1)
 def load_model() -> dict:
@@ -36,7 +37,7 @@ def predict_one(date_str: str, store_nbr: int, family: str, onpromotion: float) 
         
     log_pred = model.predict(X)[0]
     prediction = np.clip(np.expm1(log_pred), 0, None)
-    
+
     features_used = {
         "city": df_features["city"].iloc[0],
         "state": df_features["state"].iloc[0],
@@ -48,10 +49,15 @@ def predict_one(date_str: str, store_nbr: int, family: str, onpromotion: float) 
         "oil_is_fallback": df_features.attrs.get("oil_is_fallback", False),
         "is_extended_horizon": date_str > FORECAST_HORIZON_OBSERVED
     }
-    
+
+    # WP-55: explicabilidad real por predicción (TreeSHAP nativo de LightGBM),
+    # no un texto fijo — ver src/explain.py.
+    explanation = explain_prediction(model, X, df_features, model_data, float(prediction))
+
     return {
         "prediction": float(prediction),
-        "features_used": features_used
+        "features_used": features_used,
+        "explanation": explanation,
     }
 
 def predict_batch(records: list[dict]) -> list[dict]:

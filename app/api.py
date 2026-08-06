@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from app.schemas import (
     PredictRequest, PredictBatchRequest, PredictResponse,
-    HealthResponse, FeaturesUsed, HTTPErrorDetail, MetaResponse, HistoryResponse
+    HealthResponse, FeaturesUsed, PredictionExplanation, HTTPErrorDetail, MetaResponse, HistoryResponse
 )
 from src.predict import load_model, predict_one, predict_batch
 from src.features import FeatureError, HistoryNotFoundError, get_trained_stores_meta, get_history
@@ -266,7 +266,8 @@ def predict(request: PredictRequest):
         return PredictResponse(
             prediction=result["prediction"],
             model_version=model_meta.get("version", "1.0.0"),
-            features_used=FeaturesUsed(**result["features_used"])
+            features_used=FeaturesUsed(**result["features_used"]),
+            explanation=PredictionExplanation(**result["explanation"])
         )
     except FeatureError as e:
         raise e
@@ -320,7 +321,8 @@ def predict_batch_endpoint(request: PredictBatchRequest):
             PredictResponse(
                 prediction=r["prediction"],
                 model_version=model_meta.get("version", "1.0.0"),
-                features_used=FeaturesUsed(**r["features_used"])
+                features_used=FeaturesUsed(**r["features_used"]),
+                explanation=PredictionExplanation(**r["explanation"])
             )
             for r in results
         ]

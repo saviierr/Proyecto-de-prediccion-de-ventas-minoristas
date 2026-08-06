@@ -6,6 +6,7 @@ import Button from "../components/ui/Button.jsx";
 import Alert from "../components/ui/Alert.jsx";
 import KpiCard from "../components/ui/KpiCard.jsx";
 import HistoryChart from "../components/context/HistoryChart.jsx";
+import FactorsList from "../components/prediction/FactorsList.jsx";
 import { IconTrendUp } from "../components/icons/icons.jsx";
 
 const emptyForm = { date: "", store_nbr: "", family: "", onpromotion: "0" };
@@ -14,6 +15,24 @@ const emptyForm = { date: "", store_nbr: "", family: "", onpromotion: "0" };
 // + 1 = day_of_week del pipeline (1=domingo ... 7=sábado).
 function dayOfWeekFromDate(dateStr) {
   return new Date(`${dateStr}T00:00:00Z`).getUTCDay() + 1;
+}
+
+/**
+ * WP-55: ubica la predicción dentro de la distribución histórica REAL (contrato
+ * C13 extendido — p10/p25/p75/p90/p95/min/max, ver scripts/build_historical_avg.py)
+ * en vez de dejar un "+412%" sin contexto de si es común o extraordinario.
+ */
+function percentileContext(prediction, history) {
+  const { min_sales, p10, p25, median_sales, p75, p90, p95, max_sales } = history;
+  if (prediction >= max_sales) return "el máximo histórico registrado o por encima de él — extraordinario";
+  if (prediction >= p95) return "el 5% más alto jamás registrado para esta combinación";
+  if (prediction >= p90) return "el 10% más alto registrado — muy por encima de lo habitual";
+  if (prediction >= p75) return "el rango superior (top 25% de los días históricos)";
+  if (prediction >= median_sales) return "por encima de la mediana, dentro de lo esperable";
+  if (prediction >= p25) return "el rango típico de esta combinación";
+  if (prediction <= min_sales) return "el mínimo histórico registrado o por debajo de él";
+  if (prediction >= p10) return "el rango bajo (bottom 25% de los días históricos)";
+  return "el 10% más bajo jamás registrado para esta combinación";
 }
 
 /**
@@ -85,7 +104,8 @@ export default function ContextoPage() {
       <h2 className="title">La predicción, en perspectiva</h2>
       <p className="lead">
         Compara la estimación del modelo contra lo que esta tienda y familia venden en un día
-        promedio. Todo el histórico proviene de ventas reales 2013-2017.
+        promedio, y ubica esa estimación dentro de la distribución histórica real — no solo un
+        promedio y una mediana sueltos.
       </p>
 
       <div className="card panel">
@@ -153,7 +173,7 @@ export default function ContextoPage() {
             <KpiCard
               label="Promedio histórico"
               value={Math.round(result.history.avg_sales).toLocaleString("es-EC")}
-              sub={`sobre ${result.history.n_obs.toLocaleString("es-EC")} días`}
+              sub={`sobre ${result.history.n_obs.toLocaleString("es-EC")} días (${result.history.years_observed})`}
             />
             <KpiCard
               label="Mediana histórica"
@@ -169,11 +189,31 @@ export default function ContextoPage() {
             />
           </div>
 
+          <p className="note">
+            Esta predicción cae en <b>{percentileContext(result.prediction.prediction, result.history)}</b>.
+            Antecedentes reales para esta combinación: mínimo{" "}
+            {Math.round(result.history.min_sales).toLocaleString("es-EC")}, máximo{" "}
+            {Math.round(result.history.max_sales).toLocaleString("es-EC")} unidades, sobre{" "}
+            {result.history.n_obs.toLocaleString("es-EC")} días observados entre{" "}
+            {result.history.years_observed}.
+          </p>
+
           <HistoryChart
             byDayOfWeek={result.history.by_day_of_week}
+            avgSales={result.history.avg_sales}
             prediction={result.prediction.prediction}
             predictedDow={result.predictedDow}
           />
+
+          {result.prediction.explanation && (
+            <div className="card panel context-explanation">
+              <h4>Por qué la predicción está donde está</h4>
+              <FactorsList
+                explanation={result.prediction.explanation}
+                featuresUsed={result.prediction.features_used}
+              />
+            </div>
+          )}
         </div>
       )}
     </section>

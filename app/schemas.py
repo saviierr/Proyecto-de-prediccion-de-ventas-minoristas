@@ -105,11 +105,34 @@ class FeaturesUsed(BaseModel):
     oil_is_fallback: bool = Field(..., description="Indica si se usó el último precio del petróleo conocido como respaldo.", examples=[False])
     is_extended_horizon: bool = Field(..., description="Indica si la fecha excede el horizonte con datos de petróleo observados (pronóstico extendido, menor confianza).", examples=[False])
 
+class FeatureContribution(BaseModel):
+    """Contrato C16 (WP-55): contribución real de una feature a UNA predicción concreta."""
+    feature: str = Field(..., description="Nombre técnico de la feature (trazabilidad/depuración).", examples=["day_of_week"])
+    label: str = Field(..., description="Nombre en lenguaje de negocio.", examples=["Día de la semana"])
+    impact_pct: float = Field(..., description="Aporte multiplicativo aproximado sobre la predicción base, con signo (TreeSHAP nativo de LightGBM, espacio log1p(sales) traducido a %).", examples=[18.4])
+    narrative: str = Field(..., description="Frase en español anclada a datos históricos reales — nunca texto genérico fijo.", examples=["El modelo incrementó la predicción un 18% porque esta tienda históricamente vende más BEAUTY los viernes."])
+
+class PredictionExplanation(BaseModel):
+    """
+    Contrato C16 (WP-55): explicabilidad real de la predicción, calculada con
+    TreeSHAP nativo de LightGBM (Booster.predict(..., pred_contrib=True)) —
+    el mismo algoritmo que shap.TreeExplainer. Ninguno de estos campos es
+    texto fijo: se recalculan por cada predicción.
+    """
+    base_prediction: float = Field(..., description="Predicción 'neutra' del modelo (expm1 del valor base del ensamble de árboles), antes de ajustar por ninguna característica específica de esta fila.", examples=[19.72])
+    top_features: List[FeatureContribution] = Field(..., description="Las features con mayor impacto absoluto en esta predicción concreta, ordenadas de mayor a menor magnitud.")
+    interval_low: float = Field(..., description="Límite inferior del rango esperado.", examples=[5675.5])
+    interval_high: float = Field(..., description="Límite superior del rango esperado.", examples=[6262.2])
+    interval_basis: str = Field(..., description="De dónde sale el rango — el RMSE real de validación del modelo, NO un nivel de confianza inventado.", examples=["± error típico de validación (RMSE = 293.36 unidades)"])
+    model_r2: float = Field(..., description="R² real de validación del modelo — qué tan bien explica la varianza de las ventas en general.", examples=[0.9568])
+    caveat: Optional[str] = Field(None, description="Advertencia honesta cuando aplica (ej. fecha fuera del rango de años de entrenamiento: los árboles no extrapolan tendencia por año).")
+
 class PredictResponse(BaseModel):
     prediction: float = Field(..., description="Predicción del volumen de ventas estimado para el día/tienda/familia en unidades físicas.", examples=[6671.22])
     unit: str = Field("unidades", description="Unidad de medida del producto.", examples=["unidades"])
     model_version: str = Field(..., description="Versión del modelo de Machine Learning que generó la inferencia.", examples=["1.0.0"])
     features_used: FeaturesUsed = Field(..., description="Desglose de las 13 características derivadas por el backend a partir de las tablas referenciales.")
+    explanation: PredictionExplanation = Field(..., description="Explicabilidad real de la predicción (contrato C16, WP-55).")
 
     model_config = {
         "json_schema_extra": {
@@ -127,6 +150,21 @@ class PredictResponse(BaseModel):
                     "is_event": 0,
                     "oil_is_fallback": False,
                     "is_extended_horizon": False
+                },
+                "explanation": {
+                    "base_prediction": 19.72,
+                    "top_features": [
+                        {
+                            "feature": "family", "label": "Familia de producto",
+                            "impact_pct": 2353.1,
+                            "narrative": "La familia de producto (GROCERY I) es un factor determinante: esta tienda vende en promedio 9723.9 unidades/día de esta categoría (histórico real, 1653 días observados) — el modelo multiplicó la predicción por aproximadamente 24.5 veces."
+                        }
+                    ],
+                    "interval_low": 6377.9,
+                    "interval_high": 6964.6,
+                    "interval_basis": "± error típico de validación (RMSE = 293.36 unidades)",
+                    "model_r2": 0.9568,
+                    "caveat": None
                 }
             }
         }
@@ -194,12 +232,21 @@ class DowPoint(BaseModel):
     avg_sales: float = Field(..., description="Venta promedio real para ese día de la semana.", examples=[2377.82])
 
 class HistoryResponse(BaseModel):
-    """Contrato C13 (WP-44 / HU-03): promedio histórico REAL, agregado de data/processed/train.parquet."""
+    """Contrato C13 (WP-44 / HU-03, extendido WP-55): promedio histórico REAL, agregado de data/processed/train.parquet."""
     store_nbr: int = Field(..., examples=[1])
     family: str = Field(..., examples=["GROCERY I"])
     avg_sales: float = Field(..., description="Venta diaria promedio histórica real para esta tienda y familia.", examples=[2220.85])
     median_sales: float = Field(..., description="Venta diaria mediana histórica (menos sensible a picos).", examples=[2274.0])
     n_obs: int = Field(..., description="Número de días observados históricamente para esta combinación.", examples=[1653])
+    years_observed: str = Field(..., description="Rango de años reales que cubren estas observaciones (ej. '2013–2017').", examples=["2013–2017"])
+    std_sales: float = Field(..., description="Desviación estándar histórica real de las ventas diarias.", examples=[512.3])
+    min_sales: float = Field(..., description="Mínimo histórico real observado.", examples=[0.0])
+    max_sales: float = Field(..., description="Máximo histórico real observado — antecedente de un pico de demanda.", examples=[9821.0])
+    p10: float = Field(..., description="Percentil 10 histórico real.")
+    p25: float = Field(..., description="Percentil 25 histórico real.")
+    p75: float = Field(..., description="Percentil 75 histórico real.")
+    p90: float = Field(..., description="Percentil 90 histórico real.")
+    p95: float = Field(..., description="Percentil 95 histórico real.")
     by_day_of_week: List[DowPoint] = Field(..., description="Perfil de venta promedio por día de la semana (7 puntos).")
 
     model_config = {
@@ -210,6 +257,11 @@ class HistoryResponse(BaseModel):
                 "avg_sales": 2220.85,
                 "median_sales": 2274.0,
                 "n_obs": 1653,
+                "years_observed": "2013–2017",
+                "std_sales": 512.3,
+                "min_sales": 0.0,
+                "max_sales": 9821.0,
+                "p10": 1450.0, "p25": 1820.0, "p75": 2650.0, "p90": 3100.0, "p95": 3450.0,
                 "by_day_of_week": [
                     {"day_of_week": 1, "avg_sales": 1029.77},
                     {"day_of_week": 2, "avg_sales": 2377.82}
