@@ -237,12 +237,6 @@ export default function ComparacionPage() {
           </div>
         </div>
       )}
-
-      <p className="note">
-        La predicción de las {selectedStores.length || "N"} tiendas usa una sola llamada a{" "}
-        <span className="code">POST /predict/batch</span>; la columna "vs. promedio" usa{" "}
-        <span className="code">GET /history</span> por tienda. Sin datos inventados.
-      </p>
     </section>
   );
 }

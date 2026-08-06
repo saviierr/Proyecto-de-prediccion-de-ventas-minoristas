@@ -208,10 +208,7 @@ export default function ContextoPage() {
           {result.prediction.explanation && (
             <div className="card panel context-explanation">
               <h4>Por qué la predicción está donde está</h4>
-              <FactorsList
-                explanation={result.prediction.explanation}
-                featuresUsed={result.prediction.features_used}
-              />
+              <FactorsList explanation={result.prediction.explanation} />
             </div>
           )}
         </div>

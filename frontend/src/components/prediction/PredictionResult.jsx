@@ -56,9 +56,7 @@ export default function PredictionResult({ result, history, onpromotion, date })
 
       <div className="detail">
         <h4>Qué está moviendo esta cifra</h4>
-        {explanation && (
-          <FactorsList explanation={explanation} featuresUsed={result.features_used} />
-        )}
+        {explanation && <FactorsList explanation={explanation} />}
       </div>
     </div>
   );

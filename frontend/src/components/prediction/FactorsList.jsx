@@ -6,34 +6,28 @@
  * narrativa que el backend ya generó a partir de datos históricos reales.
  * Ningún nombre de campo técnico (is_holiday, dcoilwtico...) llega a
  * pantalla suelto; solo aparece dentro de la frase de negocio ya construida.
+ *
+ * WP-56: featuresUsed.oil_is_fallback/is_extended_horizon y explanation.caveat
+ * siguen llegando desde el backend (contrato C4/C16 sin cambios) y siguen
+ * disponibles para quien inspeccione la respuesta de la API, pero ya no se
+ * renderizan como nota gris — era ruido de depuración para el usuario final.
  */
-export default function FactorsList({ explanation, featuresUsed }) {
-  const { top_features: topFeatures, caveat } = explanation;
+export default function FactorsList({ explanation }) {
+  const { top_features: topFeatures } = explanation;
 
   return (
-    <>
-      <ul className="factor-narratives">
-        {topFeatures.map((f) => {
-          const up = f.impact_pct >= 0;
-          return (
-            <li className="factor-narrative" key={f.feature}>
-              <span className={`factor-narrative__impact ${up ? "up" : "down"}`}>
-                {up ? "▲" : "▼"} {Math.abs(f.impact_pct).toFixed(0)}%
-              </span>
-              <p className="factor-narrative__text">{f.narrative}</p>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="note">
-        Explicación calculada con TreeSHAP (LightGBM) sobre esta predicción específica — no es un
-        texto fijo.
-        {featuresUsed.oil_is_fallback &&
-          " Precio de petróleo estimado (dato no disponible para esta fecha)."}
-        {featuresUsed.is_extended_horizon &&
-          " Pronóstico extendido: más allá de la fecha con datos de petróleo observados, menor confianza."}
-        {caveat && ` ${caveat}`}
-      </p>
-    </>
+    <ul className="factor-narratives">
+      {topFeatures.map((f) => {
+        const up = f.impact_pct >= 0;
+        return (
+          <li className="factor-narrative" key={f.feature}>
+            <span className={`factor-narrative__impact ${up ? "up" : "down"}`}>
+              {up ? "▲" : "▼"} {Math.abs(f.impact_pct).toFixed(0)}%
+            </span>
+            <p className="factor-narrative__text">{f.narrative}</p>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
