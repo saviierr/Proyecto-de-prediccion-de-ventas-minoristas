@@ -5,7 +5,10 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app.api import app
-from src.config import TRAINED_STORES, TRAINED_FAMILIES, FORECAST_ORIGIN, FORECAST_HORIZON_EXTENDED
+from src.config import (
+    TRAINED_STORES, TRAINED_FAMILIES, FORECAST_ORIGIN, FORECAST_HORIZON_EXTENDED,
+    DATE_MIN, TRAIN_CUTOFF_DATE,
+)
 
 def test_1_meta_returns_200_with_full_shape():
     """DoD: GET /meta responde 200 con el shape completo del contrato C11."""
@@ -46,6 +49,18 @@ def test_5_date_range_matches_config():
         data = client.get("/meta").json()
         assert data["date_min"] == FORECAST_ORIGIN
         assert data["date_max"] == FORECAST_HORIZON_EXTENDED
+
+def test_7_training_period_is_informational_not_a_forecast_limit():
+    """
+    DoD (WP-54): training_data_start/end reflejan el período de entrenamiento real
+    (contexto para el usuario), y son distintos de date_min/date_max — no deben
+    usarse para limitar qué fechas se pueden pronosticar.
+    """
+    with TestClient(app) as client:
+        data = client.get("/meta").json()
+        assert data["training_data_start"] == DATE_MIN
+        assert data["training_data_end"] == TRAIN_CUTOFF_DATE
+        assert data["training_data_end"] != data["date_max"]
 
 def test_6_meta_documented_in_openapi_schema():
     """DoD: /meta aparece documentado en /openapi.json, igual que el resto de endpoints."""

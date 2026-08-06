@@ -15,8 +15,11 @@ const links = [
  * Réplica del sidebar del prototipo. El pie con la ficha del modelo NO
  * reproduce los datos de ejemplo del prototipo (que describían el modelo de
  * Spark MLlib de WP-11, que nunca se sirve en producción) — usa /health y
- * /meta reales para mostrar el algoritmo y el rango de fechas que la API
- * efectivamente sirve (LightGBM, ver app/api.py).
+ * /meta reales para mostrar el algoritmo y el modelo servido (LightGBM, ver
+ * app/api.py). WP-54: el pie muestra el PERÍODO DE ENTRENAMIENTO
+ * (training_data_start/end) como dato contextual, no el rango de fechas
+ * pronosticables — ese rango no tiene techo de negocio, mostrar aquí su
+ * techo técnico (2100) confundiría al usuario haciéndolo parecer un límite.
  */
 export default function Sidebar() {
   const health = useBackendPing(getHealth);
@@ -58,8 +61,12 @@ export default function Sidebar() {
         <br />
         Versión: <b>{health.state === "ok" ? health.data.model_version : "—"}</b>
         <br />
-        Histórico:{" "}
-        <b>{meta.state === "ok" ? `${meta.data.date_min} a ${meta.data.date_max}` : "—"}</b>
+        Datos de entrenamiento:{" "}
+        <b>
+          {meta.state === "ok"
+            ? `${meta.data.training_data_start.slice(0, 4)}–${meta.data.training_data_end.slice(0, 4)}`
+            : "—"}
+        </b>
       </footer>
     </aside>
   );

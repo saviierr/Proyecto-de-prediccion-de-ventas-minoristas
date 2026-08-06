@@ -51,8 +51,10 @@ def test_4_predict_invalid_store():
         assert "no entrenada" in response.text
 
 def test_5_predict_invalid_date():
+    # WP-54: 2026-01-01 ya es una fecha futura válida (sin tope de negocio); se usa una
+    # fecha más allá del techo técnico de seguridad (2100-12-31) para seguir probando 422.
     payload = {
-        "date": "2026-01-01",
+        "date": "2150-01-01",
         "store_nbr": 44,
         "family": "GROCERY I",
         "onpromotion": 0
@@ -61,6 +63,19 @@ def test_5_predict_invalid_date():
         response = client.post("/predict", json=payload)
         assert response.status_code == 422
         assert "fuera de rango" in response.text
+
+def test_6_predict_genuine_future_date_beyond_training_succeeds():
+    """DoD (WP-54): una fecha muy posterior al dataset de entrenamiento (2018, no 2017) predice con 200."""
+    payload = {
+        "date": "2018-08-09",
+        "store_nbr": 44,
+        "family": "GROCERY I",
+        "onpromotion": 0
+    }
+    with TestClient(app) as client:
+        response = client.post("/predict", json=payload)
+        assert response.status_code == 200
+        assert response.json()["prediction"] >= 0
 
 def test_6_parity_features():
     if not DIM_STORES_PATH.exists():

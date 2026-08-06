@@ -11,7 +11,7 @@ from src.predict import load_model, predict_one, predict_batch
 from src.features import FeatureError, HistoryNotFoundError, get_trained_stores_meta, get_history
 from src.config import (
     DIM_STORES_PATH, OIL_CALENDAR_PATH, HOLIDAYS_PATH, TRAINED_FAMILIES,
-    FORECAST_ORIGIN, FORECAST_HORIZON_EXTENDED,
+    FORECAST_ORIGIN, FORECAST_HORIZON_EXTENDED, DATE_MIN, TRAIN_CUTOFF_DATE,
 )
 
 model_loaded = False
@@ -178,6 +178,8 @@ def meta():
         trained_families=TRAINED_FAMILIES,
         date_min=FORECAST_ORIGIN,
         date_max=FORECAST_HORIZON_EXTENDED,
+        training_data_start=DATE_MIN,
+        training_data_end=TRAIN_CUTOFF_DATE,
     )
 
 @app.get(
@@ -239,7 +241,9 @@ def predict(request: PredictRequest):
     Realiza una predicción individual de ventas en unidades físicas.
 
     **Entradas requeridas del usuario:**
-    - `date`: Fecha de predicción. Solo pronóstico a futuro (Rango: 2017-08-16 a 2017-12-26).
+    - `date`: Fecha de predicción. Solo pronóstico a futuro: cualquier fecha posterior
+      al corte de entrenamiento del modelo (2017-08-15). Sin límite de negocio hacia
+      adelante.
     - `store_nbr`: Identificador de la tienda (Una de las 20 tiendas entrenadas).
     - `family`: Categoría del producto (Una de las 33 familias reconocidas).
     - `onpromotion`: Cantidad de productos en promoción.

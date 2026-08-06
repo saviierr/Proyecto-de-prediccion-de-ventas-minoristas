@@ -117,7 +117,7 @@ export default function ComparacionPage() {
                 required
               />
             </Field>
-            <Field label="Fecha" hint={`Entre ${meta.date_min} y ${meta.date_max}`}>
+            <Field label="Fecha" hint={`Cualquier fecha futura, desde ${meta.date_min}`}>
               <input
                 type="date"
                 className="input"

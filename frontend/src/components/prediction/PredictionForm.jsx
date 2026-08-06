@@ -66,7 +66,7 @@ export default function PredictionForm({ onSuccess }) {
   return (
     <div className="card panel">
       <form onSubmit={handleSubmit} noValidate className="form-grid">
-        <Field label="Fecha" hint={`Entre ${meta.date_min} y ${meta.date_max}`}>
+        <Field label="Fecha" hint={`Cualquier fecha futura, desde ${meta.date_min}`}>
           <input
             type="date"
             className="input"

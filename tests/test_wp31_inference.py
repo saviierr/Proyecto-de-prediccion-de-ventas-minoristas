@@ -98,9 +98,13 @@ def test_5_invalid_store_error_422():
         assert "no entrenada" in response.text
 
 def test_6_invalid_date_error_422():
-    """DoD: Validación de fecha fuera de rango devuelve HTTP 422."""
+    """
+    DoD: Validación de fecha fuera de rango devuelve HTTP 422. WP-54: 2030-01-01 ya es una
+    fecha futura válida (sin tope de negocio); se usa una fecha más allá del techo técnico
+    de seguridad (2100-12-31).
+    """
     payload = {
-        "date": "2030-01-01",
+        "date": "2150-01-01",
         "store_nbr": 44,
         "family": "GROCERY I",
         "onpromotion": 0

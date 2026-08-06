@@ -11,9 +11,11 @@ class PredictRequest(BaseModel):
         ...,
         description=(
             "Fecha para la estimación de ventas en formato ISO (YYYY-MM-DD). "
-            f"Solo pronóstico a futuro: rango permitido {FORECAST_ORIGIN} a {FORECAST_HORIZON_EXTENDED}."
+            f"Solo pronóstico a futuro: debe ser posterior al corte de entrenamiento "
+            f"del modelo ({TRAIN_CUTOFF_DATE}). No hay límite de negocio hacia adelante "
+            f"(cualquier fecha futura es válida, sujeta solo a un techo técnico de seguridad)."
         ),
-        examples=["2017-08-16"]
+        examples=["2018-08-09"]
     )
     store_nbr: int = Field(
         ...,
@@ -58,7 +60,8 @@ class PredictRequest(BaseModel):
             )
         if date_str > FORECAST_HORIZON_EXTENDED:
             raise ValueError(
-                f"Fecha {date_str} fuera de rango. Valores válidos: {FORECAST_ORIGIN} a {FORECAST_HORIZON_EXTENDED}"
+                f"Fecha {date_str} fuera de rango. Límite técnico de seguridad: {FORECAST_HORIZON_EXTENDED} "
+                "(no es una restricción de negocio, el sistema pronostica cualquier fecha futura razonable)."
             )
         return v
 
@@ -165,11 +168,13 @@ class StoreMeta(BaseModel):
     state: str = Field(..., description="Provincia/Estado de la tienda.", examples=["Pichincha"])
 
 class MetaResponse(BaseModel):
-    """Contrato C11 (WP-41): única fuente de verdad para los valores válidos del formulario del frontend."""
+    """Contrato C11 (WP-41, extendido WP-54): única fuente de verdad para los valores válidos del formulario del frontend."""
     trained_stores: List[StoreMeta] = Field(..., description="Las 20 tiendas sobre las que el modelo fue entrenado, con su ciudad y provincia.")
     trained_families: List[str] = Field(..., description="Las 33 familias de producto reconocidas por el modelo.")
-    date_min: str = Field(..., description="Fecha mínima soportada para predicción (ISO-8601).", examples=["2017-08-16"])
-    date_max: str = Field(..., description="Fecha máxima soportada para predicción (ISO-8601).", examples=["2017-12-26"])
+    date_min: str = Field(..., description="Fecha mínima aceptada por /predict (día siguiente al corte de entrenamiento). No hay tope de negocio hacia adelante.", examples=["2017-08-16"])
+    date_max: str = Field(..., description="Techo técnico de seguridad de /predict (no una fecha límite de negocio; ver training_data_end para el período real de entrenamiento).", examples=["2100-12-31"])
+    training_data_start: str = Field(..., description="Primer día con datos reales de entrenamiento (contexto informativo, no limita las fechas pronosticables).", examples=["2013-01-01"])
+    training_data_end: str = Field(..., description="Último día con datos reales de entrenamiento — el modelo se reentrenó con todo dato hasta esta fecha (contexto informativo).", examples=["2017-08-15"])
 
     model_config = {
         "json_schema_extra": {
@@ -177,7 +182,9 @@ class MetaResponse(BaseModel):
                 "trained_stores": [{"store_nbr": 44, "city": "Quito", "state": "Pichincha"}],
                 "trained_families": ["GROCERY I", "BEVERAGES"],
                 "date_min": "2017-08-16",
-                "date_max": "2017-12-26"
+                "date_max": "2100-12-31",
+                "training_data_start": "2013-01-01",
+                "training_data_end": "2017-08-15"
             }
         }
     }

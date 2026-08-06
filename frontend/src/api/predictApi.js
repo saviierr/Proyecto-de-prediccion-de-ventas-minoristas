@@ -4,7 +4,12 @@ import { get, post } from "./client.js";
  * GET /meta — contrato C11 (WP-41). Única fuente de tiendas/familias/rango de
  * fechas válidos; el formulario NO debe hardcodear estas listas.
  * @returns {Promise<{trained_stores: Array<{store_nbr: number, city: string, state: string}>,
- *   trained_families: string[], date_min: string, date_max: string}>}
+ *   trained_families: string[], date_min: string, date_max: string,
+ *   training_data_start: string, training_data_end: string}>}
+ * date_min/date_max acotan lo que /predict acepta (date_min = día siguiente al corte de
+ * entrenamiento; date_max es un techo técnico, no de negocio). training_data_start/end son
+ * solo contexto informativo del período de entrenamiento — no deben usarse para limitar el
+ * datepicker (WP-54).
  */
 export function getMeta() {
   return get("/meta");

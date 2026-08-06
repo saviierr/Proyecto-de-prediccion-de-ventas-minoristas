@@ -57,9 +57,13 @@ def test_4_predict_returns_500_on_unexpected_internal_error(monkeypatch):
         assert "fallo interno simulado" not in response.text
 
 def test_5_date_out_of_range_error_direct():
-    """DoD: build_features levanta DateOutOfRangeError (subclase de FeatureError) fuera del rango C4."""
+    """
+    DoD: build_features levanta DateOutOfRangeError (subclase de FeatureError) fuera del
+    rango C4. WP-54: DATE_MAX ya no es un tope de negocio (2100-12-31, techo técnico), así
+    que la fecha de prueba debe superarlo para seguir ejercitando esta rama.
+    """
     with pytest.raises(DateOutOfRangeError):
-        build_features("2030-01-01", 44, "GROCERY I", 0)
+        build_features("2150-01-01", 44, "GROCERY I", 0)
 
 def test_6_unknown_store_error_direct():
     """DoD: build_features levanta UnknownStoreError para tiendas fuera de las 20 entrenadas."""
