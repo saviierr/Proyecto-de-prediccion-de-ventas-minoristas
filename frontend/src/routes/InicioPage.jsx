@@ -2,14 +2,6 @@ import { Link } from "react-router-dom";
 import Button from "../components/ui/Button.jsx";
 import { IconStore, IconLogistics, IconPurchasing } from "../components/icons/icons.jsx";
 
-/**
- * Réplica del hero del prototipo, con una corrección de honestidad: el
- * prototipo mostraba "$341.350 · demanda estimada próx. 7 días · ▲8.2%" como
- * cifra de ejemplo — un número que no sale de ningún endpoint real (no existe
- * un endpoint de demanda agregada a 7 días). En su lugar, la tarjeta muestra
- * las métricas REALES y ya publicadas del modelo (RMSE/MAE/R², idénticas a
- * las de app/api.py y models/model_card.md) — no se inventa ningún dato.
- */
 export default function InicioPage() {
   return (
     <section className="view">
