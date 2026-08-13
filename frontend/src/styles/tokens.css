@@ -47,10 +47,32 @@
 
   --space-1: 4px;
   --space-2: 8px;
+  --space-2x: 12px;
   --space-3: 16px;
+  --space-3x: 20px;
   --space-4: 24px;
+  --space-4x: 28px;
   --space-5: 32px;
+  --space-6: 36px;
 
   --hairline: 1px solid var(--line);
   --transition-fast: 150ms ease;
+
+  /* Derivados de sidebar (oscuros sobre --forest-deep). */
+  --sidebar-text: #e7efe9;
+  --sidebar-muted: #8aa396;
+  --sidebar-link: #c6d6cc;
+  --sidebar-brand-sub: #9db6a8;
+
+  /* Derivados de alertas. */
+  --alert-error-border: #f0cfc8;
+  --alert-error-text: #7a2e1e;
+  --alert-success-border: #cdeadb;
+
+  /* Derivados de superficies. */
+  --surface-alt: #f4f6f3;
+  --surface-hero: #dde9e1;
+  --surface-hero-accent: #7fc9a2;
+  --surface-readout-end: #fbfcfb;
+  --surface-checked: #f5f8f5;
 }

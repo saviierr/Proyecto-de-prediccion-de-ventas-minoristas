@@ -56,11 +56,11 @@ a {
 
 .side {
   background: linear-gradient(180deg, var(--forest-deep), #0c4a2e);
-  color: #e7efe9;
+  color: var(--sidebar-text);
   padding: var(--space-4) var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--space-4x);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -97,7 +97,7 @@ a {
 
 .brand span {
   font-size: 11.5px;
-  color: #9db6a8;
+  color: var(--sidebar-brand-sub);
   letter-spacing: 0.02em;
 }
 
@@ -110,12 +110,12 @@ nav {
 .navlink {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: var(--space-2x);
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   font-size: 14px;
   font-weight: 450;
-  color: #c6d6cc;
+  color: var(--sidebar-link);
   text-decoration: none;
   border: 1px solid transparent;
 }
@@ -145,14 +145,14 @@ nav {
 .side footer {
   margin-top: auto;
   font-size: 11.5px;
-  color: #8aa396;
+  color: var(--sidebar-muted);
   line-height: 1.7;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: var(--space-3);
 }
 
 .side footer b {
-  color: #c6d6cc;
+  color: var(--sidebar-link);
   font-weight: 500;
 }
 
@@ -189,7 +189,7 @@ main {
 
 .status {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2x);
   align-items: center;
 }
 
@@ -293,8 +293,8 @@ main {
   color: var(--forest);
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--space-2x);
+  margin-bottom: var(--space-3);
 }
 
 .eyebrow::after {
@@ -333,11 +333,11 @@ main {
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-3);
   margin-top: var(--space-4);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .kpi {
-  padding: 18px 20px;
+  padding: var(--space-3) var(--space-3x);
 }
 
 .kpi .k-label {
@@ -362,14 +362,14 @@ main {
   font-variant-numeric: tabular-nums;
   font-size: 27px;
   font-weight: 600;
-  margin-top: 10px;
+  margin-top: var(--space-2x);
   letter-spacing: -0.01em;
 }
 
 .kpi .k-sub {
   font-size: 12.5px;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: var(--space-1);
 }
 
 .k-sub.up {
@@ -391,7 +391,7 @@ main {
 /* ---------- Formulario ---------- */
 
 .panel {
-  padding: 26px 28px;
+  padding: var(--space-4x);
 }
 
 .form-grid {
@@ -404,7 +404,7 @@ main {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--space-2);
   min-width: 0;
   margin-bottom: 0;
 }
@@ -496,23 +496,23 @@ main {
 
 .btn--secondary:hover {
   border-color: var(--forest);
-  background: #f5f8f5;
+  background: var(--surface-checked);
 }
 
 /* ---------- Readout (firma visual de Predicción) ---------- */
 
 .readout {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: minmax(280px, 1fr) 1.5fr;
   gap: 0;
   margin-top: var(--space-4);
   overflow: hidden;
 }
 
 .readout .figure {
-  padding: 30px 32px;
+  padding: var(--space-4x);
   border-right: var(--hairline);
-  background: linear-gradient(180deg, #fff, #fbfcfb);
+  background: linear-gradient(180deg, #fff, var(--surface-readout-end));
 }
 
 .figure .rlabel {
@@ -530,7 +530,7 @@ main {
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1;
-  margin: 12px 0 4px;
+  margin: var(--space-2x) 0 var(--space-1);
 }
 
 .figure .runit {
@@ -546,7 +546,7 @@ main {
   font-weight: 600;
   padding: 5px 11px;
   border-radius: 999px;
-  margin-top: 16px;
+  margin-top: var(--space-3);
 }
 
 .chip span:last-child {
@@ -567,7 +567,7 @@ main {
 .figure .rmeta {
   font-size: 12.5px;
   color: var(--muted);
-  margin-top: 14px;
+  margin-top: var(--space-2x);
   line-height: 1.6;
 }
 
@@ -578,30 +578,30 @@ main {
 }
 
 .readout .detail {
-  padding: 26px 28px;
+  padding: var(--space-4x);
 }
 
 .detail h4 {
   font-family: var(--display);
   font-size: 14px;
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-2x);
   font-weight: 600;
 }
 
 .factors {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .factor {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
   font-size: 13px;
-  padding: 7px 12px;
-  border-radius: 9px;
-  background: #f4f6f3;
+  padding: var(--space-2) var(--space-2x);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
   border: var(--hairline);
   color: var(--ink);
 }
@@ -636,7 +636,7 @@ main {
 .note {
   font-size: 12.5px;
   color: var(--muted);
-  margin-top: 14px;
+  margin-top: var(--space-2x);
   font-style: italic;
 }
 
@@ -654,7 +654,7 @@ main {
 .context-explanation h4 {
   font-family: var(--display);
   font-size: 14px;
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-2x);
   font-weight: 600;
 }
 
@@ -664,14 +664,14 @@ main {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-2x);
 }
 
 .factor-narrative {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2x);
   align-items: flex-start;
-  padding-bottom: 12px;
+  padding-bottom: var(--space-2x);
   border-bottom: var(--hairline);
 }
 
@@ -715,7 +715,7 @@ main {
 /* ---------- Gráfico ---------- */
 
 .chart-wrap {
-  padding: 24px 28px;
+  padding: var(--space-4x);
   margin-top: var(--space-4);
 }
 
@@ -723,9 +723,9 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 6px;
+  margin-bottom: var(--space-1);
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-2x);
 }
 
 .chart-head h4 {
@@ -775,13 +775,13 @@ main {
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 th,
 td {
   text-align: left;
-  padding: 13px 14px;
+  padding: var(--space-2x) var(--space-2x);
   font-size: 14px;
 }
 
@@ -808,7 +808,7 @@ td .cell-bar {
   background: var(--forest);
   display: inline-block;
   vertical-align: middle;
-  margin-right: 10px;
+  margin-right: var(--space-2x);
 }
 
 td .num {
@@ -827,13 +827,13 @@ td .num {
 
 .alert {
   display: flex;
-  gap: 11px;
+  gap: var(--space-2x);
   align-items: flex-start;
-  padding: 14px 16px;
+  padding: var(--space-2x) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--clay-soft);
-  border: 1px solid #f0cfc8;
-  color: #7a2e1e;
+  border: 1px solid var(--alert-error-border);
+  color: var(--alert-error-text);
   font-size: 14px;
   margin-top: var(--space-3);
 }
@@ -853,7 +853,7 @@ td .num {
 
 .alert--success {
   background: rgba(15, 157, 88, 0.08);
-  border-color: #cdeadb;
+  border-color: var(--alert-success-border);
   color: var(--mint-on-tint);
 }
 
@@ -873,7 +873,7 @@ td .num {
   line-height: 1.04;
   font-weight: 600;
   letter-spacing: -0.025em;
-  margin: 14px 0 18px;
+  margin: var(--space-3) 0 var(--space-4);
 }
 
 .hero .thesis em {
@@ -902,8 +902,8 @@ td .num {
 .hero-visual {
   background: var(--forest-deep);
   border-radius: 20px;
-  padding: 26px;
-  color: #dde9e1;
+  padding: var(--space-4x);
+  color: var(--surface-hero);
   position: relative;
   overflow: hidden;
 }
@@ -927,14 +927,14 @@ td .num {
 }
 
 .hv-accent {
-  color: #7fc9a2;
+  color: var(--surface-hero-accent);
 }
 
 .hero-visual .hv-metrics {
   display: flex;
   gap: var(--space-4);
-  margin-top: 20px;
-  padding-top: 16px;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -950,28 +950,28 @@ td .num {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3);
-  margin-top: 36px;
+  margin-top: var(--space-5);
 }
 
 .role {
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-4);
 }
 
 .role .r-ic {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: #f4f6f3;
+  background: var(--surface-alt);
   display: grid;
   place-items: center;
   color: var(--forest);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-2x);
 }
 
 .role h5 {
   font-family: var(--display);
   font-size: 15px;
-  margin: 0 0 5px;
+  margin: 0 0 var(--space-1);
   font-weight: 600;
 }
 
@@ -985,7 +985,7 @@ td .num {
 .divider {
   height: 1px;
   background: var(--line);
-  margin: 36px 0;
+  margin: var(--space-5) 0;
 }
 
 .actions {
@@ -1009,9 +1009,9 @@ td .num {
 .store-check {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   font-size: 13px;
-  padding: 5px 10px;
+  padding: var(--space-1) var(--space-2x);
   border-radius: var(--radius-sm);
   border: var(--hairline);
   background: #fff;
@@ -1024,7 +1024,7 @@ td .num {
 
 .store-check--checked {
   border-color: var(--forest);
-  background: #f5f8f5;
+  background: var(--surface-checked);
 }
 
 /* ---------- Comparación: formulario y tabla ---------- */
