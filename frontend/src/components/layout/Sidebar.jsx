@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import { getHealth, getMeta } from "../../api/predictApi.js";
 import { useBackendPing } from "../../hooks/useBackendPing.js";
 import { IconHome, IconPredict, IconContext, IconCompare } from "../icons/icons.jsx";
-import logo from "../img/logo.png";
+import PrediVentaLogo from "../icons/PrediVentaLogo.jsx";
 
 const links = [
   { to: "/", label: "Inicio", end: true, Icon: IconHome },
@@ -28,7 +28,7 @@ export default function Sidebar() {
   return (
     <aside className="side">
       <div className="brand">
-        <img src={logo} alt="Logo Corporación Favorita" className="mark" />
+        <PrediVentaLogo className="mark" size={40} />
         <div>
           <h1>PrediVenta</h1>
           <span>Inteligencia de Demanda</span>
