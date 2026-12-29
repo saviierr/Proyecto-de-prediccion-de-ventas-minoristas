@@ -117,10 +117,46 @@ def test_7_holiday_narrative_uses_real_description():
     row = pd.Series({
         "store_nbr": 44, "family": "GROCERY I", "day_of_week": 2, "month": 10,
         "year": 2017, "onpromotion": 0.0, "dcoilwtico": 45.0,
-        "holiday_description": "Independencia de Guayaquil",
+        "is_holiday": 1, "holiday_description": "Independencia de Guayaquil",
     })
     narrative = _narrative_for_feature("is_holiday", 12.0, row, None)
     assert "Independencia de Guayaquil" in narrative
+
+
+def _narrative_for_date(feature, date_str):
+    """Narrativa de `feature` con la fila real de build_features() para esa fecha (tienda 38, BREAD/BAKERY)."""
+    df_features = build_features(date_str, 38, "BREAD/BAKERY", 5)
+    row = df_features.iloc[0].copy()
+    row["holiday_description"] = df_features.attrs.get("holiday_description")
+    return _narrative_for_feature(feature, 12.0, row, None)
+
+
+def test_7b_weekend_narrative_on_friday_says_weekday():
+    """2017-08-25 es viernes: la narrativa de is_weekend no debe afirmar que es fin de semana."""
+    narrative = _narrative_for_date("is_weekend", "2017-08-25")
+    assert narrative.startswith("Ser día entre semana")
+    assert "fin de semana" not in narrative
+
+
+def test_7c_weekend_narrative_on_saturday_says_weekend():
+    """2017-08-26 es sábado."""
+    assert _narrative_for_date("is_weekend", "2017-08-26").startswith("Ser fin de semana")
+
+
+def test_7d_ordinary_date_is_not_described_as_holiday_or_event():
+    """2017-08-25 no es feriado ni evento: ambas narrativas deben decirlo."""
+    assert _narrative_for_date("is_holiday", "2017-08-25").startswith("No tratarse de un feriado")
+    assert _narrative_for_date("is_event", "2017-08-25").startswith("No tratarse de un evento especial")
+
+
+def test_7e_holiday_is_not_described_as_event_and_vice_versa():
+    """La descripción de la fecha es compartida: solo debe citarla el indicador que vale 1."""
+    # 2013-01-01: feriado nacional, sin evento.
+    assert _narrative_for_date("is_holiday", "2013-01-01").startswith("La fecha corresponde a")
+    assert _narrative_for_date("is_event", "2013-01-01").startswith("No tratarse de un evento especial")
+    # 2013-05-12: evento nacional, sin feriado.
+    assert _narrative_for_date("is_event", "2013-05-12").startswith("La fecha corresponde a")
+    assert _narrative_for_date("is_holiday", "2013-05-12").startswith("No tratarse de un feriado")
 
 
 def test_8_predict_endpoint_includes_explanation_contract():

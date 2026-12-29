@@ -151,14 +151,18 @@ def _narrative_for_feature(feature: str, impact_pct: float, row: pd.Series, stor
         )
 
     if feature in ("is_holiday", "is_event"):
-        desc = row.get("holiday_description")
         tipo = "feriado" if feature == "is_holiday" else "evento especial"
+        if not row[feature]:
+            return f"No tratarse de un {tipo} — el modelo {clause}."
+        desc = row.get("holiday_description")
         if desc:
             return f"La fecha corresponde a {desc} ({tipo}) — el modelo {clause} para este tipo de día."
         return f"Tratarse de un {tipo} — el modelo {clause}."
 
     if feature == "is_weekend":
-        return f"Ser fin de semana — el modelo {clause}."
+        if row["is_weekend"]:
+            return f"Ser fin de semana — el modelo {clause}."
+        return f"Ser día entre semana — el modelo {clause}."
 
     if feature == "year":
         year = int(row["year"])
